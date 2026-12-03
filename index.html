@@ -283,18 +283,49 @@ textarea{width:100%;height:190px;border-radius:12px;background:rgba(0,0,0,.35);b
 .kbdlist kbd{font-family:var(--mono);font-size:10px;background:rgba(255,255,255,.08);border:1px solid var(--stroke);
   border-radius:5px;padding:2px 6px;color:var(--txt)}
 
+.item .mv{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:13px;
+  color:var(--mut);border:1px solid var(--stroke);background:rgba(255,255,255,.04);transition:.18s}
+.item .mv:hover{color:var(--txt);background:rgba(124,108,255,.18);border-color:rgba(124,108,255,.5)}
+
+/* touch screens: nothing may depend on hover */
+@media (hover:none){
+  .semhead .rm{opacity:1}
+  #gtip{display:none}
+  .card:hover,.item:hover,.link:hover,.btn:hover,.iconbtn:hover{transform:none}
+}
+
 @media (max-width:900px){
-  .issues{display:none}
-  #q{width:150px}#q:focus{width:170px}
+  /* header: row 1 brand + actions, row 2 tabs, row 3 search */
+  header.top{gap:8px;padding:9px 11px}
+  .spacer{display:none}
+  .brand{order:0;margin-right:auto}
   .brand p{display:none}
+  #undo,#redo,#menu,#miniring{order:1}
+  .tabs{order:2;flex:1 1 100%}
+  .tab{flex:1;justify-content:center;padding:8px 6px}
+  .tab kbd{display:none}
+  .searchwrap{order:3;flex:1 1 100%}
+  #q,#q:focus{width:100%}
+
+  /* filter chips: one row that scrolls sideways */
+  #filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:9px 11px}
+  #filters::-webkit-scrollbar{display:none}
+  #filters .chip,#filters .lbl{flex:none;white-space:nowrap}
+
+  /* planner: semesters on top, conflict list underneath */
+  #v-planner .toolbar{padding:9px 11px;gap:6px}
+  #v-planner .toolbar .btn{flex:1 1 auto;justify-content:center}
+  .plannerwrap{flex-direction:column}
+  .sems{flex:1;min-height:0;padding:12px 11px}
+  .sem{width:min(264px,78vw)}
+  .issues{width:auto;max-height:30vh;border-left:none;border-top:1px solid var(--stroke);padding:12px 11px}
+
+  .legend{font-size:10px;padding:8px 10px;gap:5px}
   .drawer{width:100vw}
   .minimap{display:none}
-  .tab span.tl{display:none}
-  .tab{padding:8px 11px}
-  .tab kbd{display:none}
-  header.top{gap:9px;padding:9px 11px}
   .catalog{padding:14px 11px 80px}
   .grid{grid-template-columns:1fr}
+  .dash{padding:14px 11px 80px}
 }
 @media print{
   body{background:#fff;color:#000;overflow:visible}
@@ -1413,7 +1444,9 @@ function renderPlanner(){
       const cc=byCode[code]; if(!cc) return;
       const it=el("div","item"+(bad.has(code+"@"+idx)?" bad":""));
       it.style.cssText=sc(code); it.draggable=true;
-      it.innerHTML=`<i class="bar"></i><span class="cd">${cc.code}</span><span class="nm">${esc(cc.name)}</span><span class="cr">${cc.credits}</span>`;
+      it.innerHTML=`<i class="bar"></i><span class="cd">${cc.code}</span><span class="nm">${esc(cc.name)}</span><span class="cr">${cc.credits}</span>
+        <button class="mv" title="Move to another semester" aria-label="Move ${cc.code}">⇄</button>`;
+      it.querySelector(".mv").onclick=e=>{ e.stopPropagation(); moveMenu(code); };
       it.ondragstart=e=>{ dragCode=code; it.classList.add("dragging"); e.dataTransfer.effectAllowed="move"; e.dataTransfer.setData("text/plain",code); };
       it.ondragend=()=>{ it.classList.remove("dragging"); dragCode=null; };
       it.onclick=()=>openCourse(code);
@@ -1457,6 +1490,27 @@ function renderPlanner(){
   }
   const left=DATA.courses.filter(c=>c.credits>0 && !comp().has(c.code) && !inPlanSet().has(c.code)).length;
   ip.append(el("p","sub",`${left} course${left===1?"":"s"} not passed and not in the plan yet.`));
+}
+/* tap-friendly alternative to drag & drop (phones can't drag) */
+function moveMenu(code){
+  const cur = state.pool.includes(code) ? null : state.sems.findIndex(s=>s.includes(code));
+  const opts=[{i:null,t:"Unscheduled"}, ...state.sems.map((s,i)=>({i,t:`Semester ${i+1}`,cr:sum(s.map(c=>byCode[c]?byCode[c].credits:0))}))];
+  openModal(`<h3>Move ${code}</h3><p>${esc(byCode[code].name)}</p>
+    <div class="linklist" id="mvlist"></div>
+    <div style="text-align:right;margin-top:14px"><button class="btn" id="mvx">Cancel</button></div>`);
+  const list=$("#mvlist");
+  opts.forEach(o=>{
+    const b=el("button","link",`<span class="nm" style="color:var(--txt)">${o.t}</span>
+      <span class="tg">${o.i===cur?"current":(o.cr!=null?o.cr+" CH":"pool")}</span>`);
+    b.onclick=()=>{ closeModal(); if(o.i!==cur) moveTo(code,o.i); };
+    list.append(b);
+  });
+  const nw=el("button","link",`<span class="nm" style="color:var(--acc2)">＋ New semester</span>`);
+  nw.onclick=()=>{ closeModal();
+    commit(()=>{ state.sems=state.sems.map(s=>s.filter(c=>c!==code)); state.pool=state.pool.filter(c=>c!==code); state.sems.push([code]); },
+      `${code} moved to semester ${state.sems.length+1}`); };
+  list.append(nw);
+  $("#mvx").onclick=closeModal;
 }
 function moveTo(code, semIdx){
   commit(()=>{
@@ -1592,7 +1646,7 @@ $("#autoplan").onclick=()=>{
     state.sems = sems.length?sems:[[]];
     state.pool = DATA.courses.filter(c=>c.credits>0 && !comp().has(c.code) && !sems.flat().includes(c.code)
       && groupById[c.group].choose==="all").map(c=>c.code);
-  }, "Plan built — drag anything you'd rather move");
+  }, "Plan built — move anything you'd rather change (drag or tap ⇄)");
 };
 $("#fillpool").onclick=()=>commit(()=>{
   const have=new Set([...state.sems.flat(), ...state.pool, ...state.completed]);
