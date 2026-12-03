@@ -1,0 +1,1641 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SWE Major Planner — Abdullah Al Salem University</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070910; --bg2:#0C0F18; --panel:rgba(255,255,255,.045); --panel2:rgba(255,255,255,.07);
+  --stroke:rgba(255,255,255,.10); --stroke2:rgba(255,255,255,.18);
+  --txt:#E9EDF7; --mut:#8B94AC; --dim:#5C6478;
+  --acc:#7C6CFF; --acc2:#2FD3E1;
+  --ok:#3DD68C; --avail:#5B9DFF; --co:#F3B948; --lock:#FF6E6E; --none:#7A8299;
+  --r-lg:22px; --r:16px; --r-sm:10px;
+  --shadow:0 18px 50px -18px rgba(0,0,0,.85), 0 2px 8px rgba(0,0,0,.35);
+  --display:"Space Grotesk",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --body:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  margin:0;background:var(--bg);color:var(--txt);font-family:var(--body);
+  font-size:14px;line-height:1.5;overflow:hidden;
+  background-image:
+    radial-gradient(900px 520px at 12% -10%, rgba(124,108,255,.20), transparent 62%),
+    radial-gradient(760px 480px at 92% 4%, rgba(47,211,225,.13), transparent 60%),
+    radial-gradient(700px 700px at 60% 110%, rgba(124,108,255,.08), transparent 60%);
+  background-attachment:fixed;
+}
+::selection{background:rgba(124,108,255,.35)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:none}
+:focus-visible{outline:2px solid var(--acc2);outline-offset:2px;border-radius:8px}
+.scroll{overflow:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.16) transparent}
+.scroll::-webkit-scrollbar{width:9px;height:9px}
+.scroll::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:99px;border:2px solid transparent;background-clip:content-box}
+.scroll::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- shell ---------- */
+.app{display:flex;flex-direction:column;height:100dvh}
+header.top{
+  display:flex;align-items:center;gap:14px;padding:11px 16px;
+  background:linear-gradient(180deg,rgba(14,17,26,.82),rgba(10,12,20,.62));
+  backdrop-filter:blur(22px) saturate(1.5);-webkit-backdrop-filter:blur(22px) saturate(1.5);
+  border-bottom:1px solid var(--stroke);position:relative;z-index:40;flex-wrap:wrap;
+}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.mark{width:34px;height:34px;border-radius:11px;flex:none;display:grid;place-items:center;
+  background:linear-gradient(140deg,var(--acc),var(--acc2));box-shadow:0 6px 20px -6px rgba(124,108,255,.9);
+  font-family:var(--display);font-weight:700;font-size:13px;color:#080A12;letter-spacing:-.5px}
+.brand h1{font-family:var(--display);font-size:15px;font-weight:600;margin:0;letter-spacing:-.2px;white-space:nowrap}
+.brand p{margin:0;font-size:11px;color:var(--dim);white-space:nowrap}
+.tabs{display:flex;gap:2px;padding:4px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--stroke)}
+.tab{padding:7px 13px;border-radius:10px;font-size:12.5px;font-weight:550;color:var(--mut);
+  display:flex;align-items:center;gap:7px;transition:.22s cubic-bezier(.2,.8,.2,1)}
+.tab:hover{color:var(--txt);background:rgba(255,255,255,.05)}
+.tab[aria-selected="true"]{color:#0A0C14;background:linear-gradient(140deg,#fff,#D8DDF0);box-shadow:0 4px 14px -6px rgba(255,255,255,.5)}
+.tab kbd{font-family:var(--mono);font-size:9px;opacity:.5;border:1px solid currentColor;border-radius:4px;padding:0 3px}
+.spacer{flex:1 1 auto}
+.searchwrap{position:relative;display:flex;align-items:center}
+.searchwrap svg{position:absolute;left:11px;width:14px;height:14px;color:var(--dim);pointer-events:none}
+#q{width:230px;padding:9px 11px 9px 32px;border-radius:12px;background:rgba(255,255,255,.05);
+  border:1px solid var(--stroke);font-size:13px;transition:.2s}
+#q:focus{border-color:rgba(124,108,255,.6);background:rgba(255,255,255,.07);width:280px;outline:none}
+#q::placeholder{color:var(--dim)}
+.iconbtn{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:var(--mut);
+  border:1px solid var(--stroke);background:rgba(255,255,255,.04);transition:.2s}
+.iconbtn:hover{color:var(--txt);background:rgba(255,255,255,.09);transform:translateY(-1px)}
+.iconbtn:disabled{opacity:.32;cursor:not-allowed;transform:none}
+.iconbtn svg{width:15px;height:15px}
+.btn{padding:8px 13px;border-radius:11px;font-size:12.5px;font-weight:550;border:1px solid var(--stroke);
+  background:rgba(255,255,255,.05);color:var(--txt);display:inline-flex;align-items:center;gap:7px;transition:.2s}
+.btn:hover{background:rgba(255,255,255,.1);transform:translateY(-1px)}
+.btn.primary{border:none;background:linear-gradient(140deg,var(--acc),#5B6BFF);color:#fff;box-shadow:0 8px 22px -10px rgba(124,108,255,.95)}
+.btn svg{width:14px;height:14px}
+.ringmini{position:relative;width:36px;height:36px;flex:none}
+.ringmini span{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--mono);font-size:9.5px;font-weight:700}
+
+/* ---------- views ---------- */
+main{flex:1;position:relative;min-height:0}
+.view{position:absolute;inset:0;display:none;animation:fade .3s ease}
+.view.on{display:flex;flex-direction:column}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+.toolbar{display:flex;align-items:center;gap:8px;padding:10px 16px;flex-wrap:wrap;border-bottom:1px solid var(--stroke);
+  background:rgba(255,255,255,.015)}
+.chip{padding:5px 11px;border-radius:99px;font-size:11.5px;font-weight:550;color:var(--mut);
+  border:1px solid var(--stroke);background:rgba(255,255,255,.03);display:inline-flex;align-items:center;gap:6px;transition:.2s}
+.chip:hover{color:var(--txt);border-color:var(--stroke2)}
+.chip[aria-pressed="true"]{color:var(--txt);background:rgba(124,108,255,.18);border-color:rgba(124,108,255,.55)}
+.chip .dot{width:7px;height:7px;border-radius:99px;background:currentColor}
+.chip.s-completed[aria-pressed="true"]{background:rgba(61,214,140,.16);border-color:rgba(61,214,140,.5)}
+.chip.s-available[aria-pressed="true"]{background:rgba(91,157,255,.16);border-color:rgba(91,157,255,.5)}
+.chip.s-coreq[aria-pressed="true"]{background:rgba(243,185,72,.16);border-color:rgba(243,185,72,.5)}
+.chip.s-locked[aria-pressed="true"]{background:rgba(255,110,110,.16);border-color:rgba(255,110,110,.5)}
+.chip.s-unplanned[aria-pressed="true"]{background:rgba(122,130,153,.2);border-color:rgba(122,130,153,.6)}
+.toolbar .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--dim);font-weight:600;margin-right:2px}
+
+/* ---------- catalog ---------- */
+.catalog{padding:18px 16px 90px;display:flex;flex-direction:column;gap:26px}
+.secthead{display:flex;align-items:baseline;gap:12px;margin-bottom:12px}
+.secthead h2{font-family:var(--display);font-size:16px;font-weight:600;margin:0;letter-spacing:-.2px}
+.secthead .meta{font-size:11.5px;color:var(--dim);font-family:var(--mono)}
+.secthead .bar{flex:1;height:3px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;max-width:220px}
+.secthead .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:12px}
+
+.card{
+  position:relative;border-radius:var(--r);padding:14px 14px 12px;text-align:left;width:100%;
+  background:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.028));
+  border:1px solid var(--stroke);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  box-shadow:var(--shadow);transition:transform .25s cubic-bezier(.2,.8,.2,1),border-color .25s,box-shadow .25s;
+  overflow:hidden;display:flex;flex-direction:column;gap:9px;
+}
+.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--sc);opacity:.9}
+.card::after{content:"";position:absolute;inset:0;background:radial-gradient(420px 130px at 0% 0%,var(--sc),transparent 70%);opacity:.09;pointer-events:none;transition:opacity .25s}
+.card:hover{transform:translateY(-3px);border-color:var(--stroke2);box-shadow:0 26px 60px -22px rgba(0,0,0,.95)}
+.card:hover::after{opacity:.17}
+.card.sel{border-color:var(--sc);box-shadow:0 0 0 1px var(--sc),0 24px 60px -24px rgba(0,0,0,.9)}
+.card .row1{display:flex;align-items:center;gap:8px}
+.code{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:-.3px;color:var(--sc)}
+.ch{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--mut);background:rgba(255,255,255,.06);
+  padding:2px 7px;border-radius:99px;border:1px solid var(--stroke)}
+.cname{font-size:13.5px;font-weight:550;line-height:1.35;letter-spacing:-.1px}
+.reqline{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:10.5px;color:var(--dim);font-family:var(--mono)}
+.pill{padding:2px 7px;border-radius:6px;border:1px solid var(--stroke);background:rgba(255,255,255,.035);color:var(--mut)}
+.pill.done{color:var(--ok);border-color:rgba(61,214,140,.35);background:rgba(61,214,140,.1)}
+.pill.miss{color:var(--lock);border-color:rgba(255,110,110,.32);background:rgba(255,110,110,.09)}
+.pill.co{color:var(--co);border-color:rgba(243,185,72,.32);background:rgba(243,185,72,.09)}
+.statusline{display:flex;align-items:center;gap:7px;margin-top:auto;padding-top:9px;border-top:1px solid rgba(255,255,255,.06)}
+.sdot{width:8px;height:8px;border-radius:99px;background:var(--sc);box-shadow:0 0 0 3px color-mix(in srgb,var(--sc) 22%,transparent)}
+.stext{font-size:11px;font-weight:600;color:var(--sc);letter-spacing:.01em}
+.toggle{margin-left:auto;font-size:10.5px;font-weight:600;padding:4px 9px;border-radius:8px;border:1px solid var(--stroke);
+  color:var(--mut);background:rgba(255,255,255,.04);transition:.18s}
+.toggle:hover{color:var(--txt);background:rgba(255,255,255,.1);border-color:var(--stroke2)}
+.toggle.on{color:var(--ok);border-color:rgba(61,214,140,.4);background:rgba(61,214,140,.12)}
+.empty{padding:60px 20px;text-align:center;color:var(--mut)}
+.empty h3{font-family:var(--display);font-weight:600;margin:0 0 6px;color:var(--txt)}
+
+/* ---------- graph ---------- */
+.graphwrap{flex:1;position:relative;overflow:hidden;touch-action:none}
+#gsvg{width:100%;height:100%;display:block;cursor:grab}
+#gsvg.drag{cursor:grabbing}
+.node rect{transition:opacity .3s,stroke .25s}
+.node text{pointer-events:none;user-select:none}
+.node{cursor:pointer}
+.node.dim{opacity:.13}
+.edge{fill:none;transition:opacity .3s,stroke .25s,stroke-width .25s}
+.edge.dim{opacity:.055}
+.edge.hl{stroke-width:2.2;filter:drop-shadow(0 0 5px currentColor)}
+.edge.trace{stroke-dasharray:9 7;animation:dash 1.1s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-32}}
+.minimap{position:absolute;right:14px;bottom:14px;width:196px;height:126px;border-radius:14px;overflow:hidden;
+  background:rgba(10,13,21,.72);border:1px solid var(--stroke);backdrop-filter:blur(14px);box-shadow:var(--shadow);cursor:crosshair}
+.minimap svg{width:100%;height:100%;display:block}
+.gcontrols{position:absolute;left:14px;bottom:14px;display:flex;flex-direction:column;gap:6px;
+  padding:6px;border-radius:14px;background:rgba(10,13,21,.72);border:1px solid var(--stroke);backdrop-filter:blur(14px)}
+.legend{position:absolute;left:14px;top:14px;display:flex;flex-direction:column;gap:7px;padding:11px 13px;border-radius:14px;
+  background:rgba(10,13,21,.7);border:1px solid var(--stroke);backdrop-filter:blur(14px);font-size:11px;color:var(--mut);box-shadow:var(--shadow)}
+.legend div{display:flex;align-items:center;gap:8px}
+.legend .k{width:9px;height:9px;border-radius:3px}
+.legend .ln{width:16px;height:0;border-top:2px solid var(--mut)}
+.legend .ln.d{border-top-style:dashed}
+#gtip{position:absolute;pointer-events:none;padding:7px 10px;border-radius:10px;background:rgba(12,15,24,.95);
+  border:1px solid var(--stroke2);font-size:11.5px;box-shadow:var(--shadow);opacity:0;transition:opacity .15s;z-index:5;max-width:230px}
+
+/* ---------- planner ---------- */
+.plannerwrap{flex:1;display:flex;overflow:hidden}
+.sems{flex:1;display:flex;gap:12px;padding:16px;overflow-x:auto;overflow-y:hidden}
+.sem{width:264px;flex:none;display:flex;flex-direction:column;border-radius:var(--r-lg);
+  background:linear-gradient(170deg,rgba(255,255,255,.055),rgba(255,255,255,.02));
+  border:1px solid var(--stroke);backdrop-filter:blur(14px);box-shadow:var(--shadow);transition:.2s}
+.sem.over{border-color:var(--acc);background:rgba(124,108,255,.12);transform:scale(1.012)}
+.sem.pool{background:linear-gradient(170deg,rgba(255,255,255,.03),rgba(255,255,255,.012))}
+.semhead{padding:13px 14px 10px;border-bottom:1px solid var(--stroke);display:flex;align-items:center;gap:8px}
+.semhead h3{font-family:var(--display);font-size:13.5px;font-weight:600;margin:0;letter-spacing:-.1px}
+.semhead .n{font-family:var(--mono);font-size:10px;color:var(--dim);margin-left:auto}
+.semhead .rm{opacity:0;transition:.2s;color:var(--dim);font-size:15px;line-height:1;padding:2px 5px;border-radius:6px}
+.sem:hover .semhead .rm{opacity:1}
+.semhead .rm:hover{color:var(--lock);background:rgba(255,110,110,.12)}
+.semlist{padding:10px;display:flex;flex-direction:column;gap:8px;overflow-y:auto;flex:1;min-height:70px}
+.item{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:12px;cursor:grab;
+  background:rgba(255,255,255,.05);border:1px solid var(--stroke);transition:.18s;position:relative}
+.item:hover{background:rgba(255,255,255,.09);transform:translateX(2px)}
+.item.dragging{opacity:.35}
+.item.bad{border-color:rgba(255,110,110,.65);background:rgba(255,110,110,.1);animation:shake .4s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.item .bar{width:3px;align-self:stretch;border-radius:99px;background:var(--sc)}
+.item .cd{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--sc)}
+.item .nm{font-size:11.5px;color:var(--mut);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .cr{font-family:var(--mono);font-size:10px;color:var(--dim)}
+.item .warn{position:absolute;right:8px;top:-7px;font-size:9px;background:var(--lock);color:#0A0C14;
+  padding:1px 6px;border-radius:99px;font-weight:700}
+.semfoot{padding:8px 12px;border-top:1px solid var(--stroke);font-size:10.5px;color:var(--dim);font-family:var(--mono);display:flex;gap:8px}
+.semfoot .err{color:var(--lock)}
+.addsem{width:132px;flex:none;border-radius:var(--r-lg);border:1.5px dashed var(--stroke2);color:var(--mut);
+  display:grid;place-items:center;font-size:12px;transition:.2s;background:transparent}
+.addsem:hover{border-color:var(--acc);color:var(--txt);background:rgba(124,108,255,.08)}
+.issues{width:290px;flex:none;border-left:1px solid var(--stroke);padding:16px;overflow-y:auto;background:rgba(255,255,255,.015)}
+.issue{padding:11px 12px;border-radius:12px;background:rgba(255,110,110,.09);border:1px solid rgba(255,110,110,.3);margin-bottom:9px;font-size:11.5px;line-height:1.45}
+.issue b{font-family:var(--mono);color:var(--lock);font-size:11px}
+.issue.ok{background:rgba(61,214,140,.09);border-color:rgba(61,214,140,.3)}
+.issue.ok b{color:var(--ok)}
+
+/* ---------- dashboard ---------- */
+.dash{padding:20px 16px 80px;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));align-content:start}
+.panelc{border-radius:var(--r-lg);padding:18px;background:linear-gradient(165deg,rgba(255,255,255,.065),rgba(255,255,255,.022));
+  border:1px solid var(--stroke);backdrop-filter:blur(16px);box-shadow:var(--shadow)}
+.panelc h3{font-family:var(--display);font-size:12px;font-weight:600;margin:0 0 14px;color:var(--mut);
+  text-transform:uppercase;letter-spacing:.1em}
+.big{font-family:var(--display);font-size:40px;font-weight:700;letter-spacing:-1.6px;line-height:1}
+.sub{font-size:11.5px;color:var(--dim);margin-top:4px}
+.ringbox{display:flex;align-items:center;gap:18px}
+.ringbox .r{position:relative;width:112px;height:112px;flex:none}
+.ringbox .r .lbl{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.ringbox .r .lbl b{font-family:var(--display);font-size:23px;font-weight:700;letter-spacing:-1px;display:block}
+.ringbox .r .lbl span{font-size:9.5px;color:var(--dim);letter-spacing:.06em;text-transform:uppercase}
+.kv{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:12.5px}
+.kv:last-child{border:none}
+.kv span{color:var(--mut)}
+.kv b{font-family:var(--mono);font-weight:600}
+.stack{display:flex;flex-direction:column;gap:9px}
+.reqrow{display:flex;align-items:center;gap:10px;font-size:12px}
+.reqrow .t{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.reqrow .b{width:88px;height:5px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;flex:none}
+.reqrow .b i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:99px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.reqrow .v{font-family:var(--mono);font-size:10.5px;color:var(--dim);width:52px;text-align:right;flex:none}
+.gpain{width:100%;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--stroke);font-family:var(--mono)}
+.bars{display:flex;align-items:flex-end;gap:5px;height:100px;margin-top:8px}
+.bars .b{flex:1;border-radius:6px 6px 3px 3px;background:linear-gradient(180deg,var(--acc),rgba(124,108,255,.25));
+  position:relative;min-height:3px;transition:height .5s cubic-bezier(.2,.8,.2,1)}
+.bars .b span{position:absolute;bottom:-17px;left:0;right:0;text-align:center;font-family:var(--mono);font-size:8.5px;color:var(--dim)}
+.bars .b em{position:absolute;top:-15px;left:0;right:0;text-align:center;font-family:var(--mono);font-size:9px;font-style:normal;color:var(--mut)}
+
+/* ---------- drawer ---------- */
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(430px,100vw);z-index:60;transform:translateX(102%);
+  transition:transform .4s cubic-bezier(.22,1,.36,1);display:flex;flex-direction:column;
+  background:linear-gradient(200deg,rgba(19,23,35,.96),rgba(10,13,21,.97));
+  backdrop-filter:blur(30px) saturate(1.4);-webkit-backdrop-filter:blur(30px);
+  border-left:1px solid var(--stroke2);box-shadow:-30px 0 80px -30px rgba(0,0,0,.9)}
+.drawer.open{transform:none}
+.dhead{padding:20px 20px 16px;border-bottom:1px solid var(--stroke);position:relative}
+.dhead .close{position:absolute;right:14px;top:14px}
+.dhead .code{font-size:12px}
+.dhead h2{font-family:var(--display);font-size:20px;font-weight:600;margin:6px 0 10px;letter-spacing:-.4px;line-height:1.25;padding-right:34px}
+.dbody{padding:18px 20px 30px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:20px}
+.dsec h4{font-size:10.5px;text-transform:uppercase;letter-spacing:.11em;color:var(--dim);margin:0 0 9px;font-weight:600}
+.dsec p{margin:0;font-size:13px;color:var(--mut);line-height:1.6}
+.linklist{display:flex;flex-direction:column;gap:6px}
+.link{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.04);
+  border:1px solid var(--stroke);width:100%;text-align:left;transition:.18s}
+.link:hover{background:rgba(255,255,255,.09);transform:translateX(3px)}
+.link .cd{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--sc)}
+.link .nm{font-size:11.5px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.link .tg{margin-left:auto;font-size:9px;font-family:var(--mono);color:var(--dim);border:1px solid var(--stroke);
+  padding:1px 5px;border-radius:5px;flex:none}
+.minigraph{border-radius:14px;border:1px solid var(--stroke);background:rgba(0,0,0,.28);padding:6px}
+.minigraph svg{width:100%;display:block;height:auto}
+.dactions{display:flex;gap:8px;flex-wrap:wrap}
+.scrim{position:fixed;inset:0;background:rgba(4,6,11,.55);backdrop-filter:blur(2px);z-index:55;opacity:0;pointer-events:none;transition:opacity .35s}
+.scrim.on{opacity:1;pointer-events:auto}
+
+/* ---------- misc ---------- */
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);z-index:90;opacity:0;pointer-events:none;
+  padding:11px 17px;border-radius:13px;background:rgba(18,22,34,.96);border:1px solid var(--stroke2);
+  box-shadow:var(--shadow);font-size:12.5px;transition:.3s cubic-bezier(.2,.8,.2,1);max-width:min(92vw,460px);text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.modal{position:fixed;inset:0;z-index:80;display:none;place-items:center;padding:20px;background:rgba(4,6,11,.66);backdrop-filter:blur(6px)}
+.modal.on{display:grid}
+.modal .box{width:min(560px,100%);max-height:80vh;overflow:auto;border-radius:22px;padding:22px;
+  background:linear-gradient(170deg,rgba(22,26,40,.98),rgba(12,15,24,.98));border:1px solid var(--stroke2);box-shadow:var(--shadow)}
+.modal h3{font-family:var(--display);margin:0 0 6px;font-size:17px;font-weight:600}
+.modal p{color:var(--mut);font-size:12.5px;margin:0 0 14px}
+textarea{width:100%;height:190px;border-radius:12px;background:rgba(0,0,0,.35);border:1px solid var(--stroke);
+  padding:11px;font-family:var(--mono);font-size:11px;color:var(--txt);resize:vertical}
+.kbdlist{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;font-size:12px}
+.kbdlist div{display:flex;justify-content:space-between;gap:10px;color:var(--mut);padding:3px 0}
+.kbdlist kbd{font-family:var(--mono);font-size:10px;background:rgba(255,255,255,.08);border:1px solid var(--stroke);
+  border-radius:5px;padding:2px 6px;color:var(--txt)}
+
+@media (max-width:900px){
+  .issues{display:none}
+  #q{width:150px}#q:focus{width:170px}
+  .brand p{display:none}
+  .drawer{width:100vw}
+  .minimap{display:none}
+  .tab span.tl{display:none}
+  .tab{padding:8px 11px}
+  .tab kbd{display:none}
+  header.top{gap:9px;padding:9px 11px}
+  .catalog{padding:14px 11px 80px}
+  .grid{grid-template-columns:1fr}
+}
+@media print{
+  body{background:#fff;color:#000;overflow:visible}
+  .app,.drawer,.scrim,#toast,.modal{display:none!important}
+  #printsheet{display:block!important}
+}
+#printsheet{display:none;padding:24px;font-family:var(--body);color:#000}
+#printsheet h1{font-family:var(--display);font-size:20px;margin:0 0 2px}
+#printsheet h2{font-size:13px;margin:18px 0 6px;border-bottom:1px solid #999;padding-bottom:3px}
+#printsheet table{width:100%;border-collapse:collapse;font-size:10.5px}
+#printsheet td,#printsheet th{border:1px solid #bbb;padding:4px 6px;text-align:left}
+#printsheet .sum{display:flex;gap:22px;font-size:11px;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <div class="mark">SWE</div>
+      <div>
+        <h1 id="progName">Software Engineering</h1>
+        <p id="progSub">Abdullah Al Salem University · 2023–2024</p>
+      </div>
+    </div>
+
+    <nav class="tabs" role="tablist" id="tabs">
+      <button class="tab" role="tab" data-view="catalog" aria-selected="true"><span class="tl">Courses</span><kbd>C</kbd></button>
+      <button class="tab" role="tab" data-view="graph" aria-selected="false"><span class="tl">Graph</span><kbd>G</kbd></button>
+      <button class="tab" role="tab" data-view="planner" aria-selected="false"><span class="tl">Planner</span><kbd>P</kbd></button>
+      <button class="tab" role="tab" data-view="dash" aria-selected="false"><span class="tl">Progress</span><kbd>D</kbd></button>
+    </nav>
+
+    <div class="spacer"></div>
+
+    <div class="searchwrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" placeholder="Search code or name  /" autocomplete="off">
+    </div>
+
+    <button class="iconbtn" id="undo" title="Undo (⌘Z)" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
+    <button class="iconbtn" id="redo" title="Redo (⇧⌘Z)" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button>
+    <button class="iconbtn" id="menu" title="More"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button>
+
+    <button class="ringmini" id="miniring" title="Open progress">
+      <svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="3.2"/>
+      <circle id="miniarc" cx="18" cy="18" r="15.5" fill="none" stroke="url(#mg)" stroke-width="3.2" stroke-linecap="round"
+      transform="rotate(-90 18 18)" stroke-dasharray="97.4" stroke-dashoffset="97.4" style="transition:stroke-dashoffset .7s cubic-bezier(.2,.8,.2,1)"/>
+      <defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7C6CFF"/><stop offset="1" stop-color="#2FD3E1"/></linearGradient></defs></svg>
+      <span id="minipct">0%</span>
+    </button>
+  </header>
+
+  <main>
+    <!-- CATALOG -->
+    <section class="view on" id="v-catalog">
+      <div class="toolbar" id="filters"></div>
+      <div class="scroll catalog" id="catalog"></div>
+    </section>
+
+    <!-- GRAPH -->
+    <section class="view" id="v-graph">
+      <div class="graphwrap" id="graphwrap">
+        <svg id="gsvg"></svg>
+        <div class="legend">
+          <div><i class="k" style="background:var(--ok)"></i>Completed</div>
+          <div><i class="k" style="background:var(--avail)"></i>Available now</div>
+          <div><i class="k" style="background:var(--co)"></i>Needs co-requisite</div>
+          <div><i class="k" style="background:var(--lock)"></i>Locked</div>
+          <div><i class="k" style="background:var(--none)"></i>Elective, not planned</div>
+          <div style="margin-top:3px"><i class="ln"></i>prerequisite</div>
+          <div><i class="ln d"></i>co-requisite</div>
+        </div>
+        <div class="gcontrols">
+          <button class="iconbtn" id="zin" title="Zoom in (+)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></button>
+          <button class="iconbtn" id="zout" title="Zoom out (−)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/></svg></button>
+          <button class="iconbtn" id="zfit" title="Fit to screen (0)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
+        </div>
+        <div class="minimap" id="minimap"><svg id="mmsvg" viewBox="0 0 196 126" preserveAspectRatio="none"></svg></div>
+        <div id="gtip"></div>
+      </div>
+    </section>
+
+    <!-- PLANNER -->
+    <section class="view" id="v-planner">
+      <div class="toolbar">
+        <button class="btn primary" id="autoplan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3v4M3 5h4M6 17v4M4 19h4M13 3l2.5 6.5L22 12l-6.5 2.5L13 21l-2.5-6.5L4 12l6.5-2.5L13 3z"/></svg>Build a suggested plan</button>
+        <button class="btn" id="fillpool">Add every remaining course to the pool</button>
+        <button class="btn" id="clearplan">Clear plan</button>
+        <span class="lbl" style="margin-left:auto">Credits per semester</span>
+        <input id="cap" type="number" min="3" max="21" value="16" style="width:64px;padding:7px 9px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid var(--stroke);font-family:var(--mono);font-size:12px">
+      </div>
+      <div class="plannerwrap">
+        <div class="sems scroll" id="sems"></div>
+        <aside class="issues scroll" id="issues"></aside>
+      </div>
+    </section>
+
+    <!-- DASHBOARD -->
+    <section class="view" id="v-dash">
+      <div class="scroll dash" id="dash"></div>
+    </section>
+  </main>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true"></aside>
+<div id="toast"></div>
+
+<div class="modal" id="modal"><div class="box" id="modalbox"></div></div>
+<input type="file" id="fileinput" accept="application/json,.json" style="display:none">
+<div id="printsheet"></div>
+
+<script>
+/* ============================================================
+   CURRICULUM DATA — extracted from the 2023-2024 SWE major sheet
+   Everything below is plain data. Replace this object (Menu →
+   Import curriculum) and the whole planner rebuilds itself.
+   ============================================================ */
+const CURRICULUM = {
+  program: {
+    name: "Software Engineering",
+    degree: "Bachelor of Science",
+    school: "Abdullah Al Salem University",
+    catalog: "2023-2024",
+    totalCredits: 132
+  },
+  /* Requirement groups drive graduation tracking.
+     choose:"all" = every course; choose:n = pick n of them.       */
+  groups: [
+    {id:"prep", area:"Preparatory", name:"Preparatory program", credits:0, choose:"all"},
+    {id:"ge-comm", area:"General Education", name:"Communication", credits:9, choose:"all"},
+    {id:"ge-inn", area:"General Education", name:"Innovation & Creativity — core", credits:3, choose:"all"},
+    {id:"ge-inn-e", area:"General Education", name:"Innovation & Creativity — elective", credits:3, choose:1},
+    {id:"ge-glo", area:"General Education", name:"Global Citizen — core", credits:3, choose:"all"},
+    {id:"ge-glo-e", area:"General Education", name:"Global Citizen — elective", credits:3, choose:1},
+    {id:"ge-art", area:"General Education", name:"Art & Humanities — core", credits:3, choose:"all"},
+    {id:"ge-art-1", area:"General Education", name:"Art & Humanities — group I", credits:3, choose:1},
+    {id:"ge-art-2", area:"General Education", name:"Art & Humanities — group II", credits:3, choose:1},
+    {id:"ge-mat", area:"General Education", name:"Math & Science", credits:6, choose:"all"},
+    {id:"col-mat", area:"College", name:"Math & Science core", credits:22, choose:"all"},
+    {id:"col-sci", area:"College", name:"Natural science", credits:3, choose:1},
+    {id:"col-scil", area:"College", name:"Natural science lab", credits:1, choose:1},
+    {id:"col-cs", area:"College", name:"Computing core", credits:29, choose:"all"},
+    {id:"prg-core", area:"Program", name:"Software Engineering core", credits:35, choose:"all"},
+    {id:"prg-e", area:"Program", name:"Software Engineering electives", credits:6, choose:2}
+  ],
+  courses: [
+    /* ---- preparatory (0 CH, placement based) ---- */
+    {code:"IEP099", name:"Intensive English Program", credits:0, group:"prep", prereq:[], coreq:[],
+     desc:"Preparatory English. Placement or an equivalent score clears it."},
+    {code:"DPS095", name:"Digital and Professional Skills", credits:0, group:"prep", prereq:[], coreq:[],
+     desc:"Preparatory digital skills, taken alongside ENL101."},
+    {code:"IMP099", name:"Precalculus", credits:0, group:"prep", prereq:[], coreq:[],
+     desc:"Preparatory math. Placement or an equivalent score clears it."},
+
+    /* ---- General Education: Communication ---- */
+    {code:"ENL101", name:"English for Academic Studies", credits:3, group:"ge-comm", prereq:["IEP099"], coreq:["DPS095"],
+     desc:"Academic reading, listening and writing in English."},
+    {code:"ENL102", name:"English Composition", credits:3, group:"ge-comm", prereq:["ENL101","DPS095"], coreq:[],
+     desc:"Essay structure, argument and revision across several genres."},
+    {code:"ENL201", name:"Writing and Research", credits:3, group:"ge-comm", prereq:["ENL102"], coreq:[],
+     desc:"Research writing: sources, citation, and a long documented paper."},
+
+    /* ---- Innovation & Creativity ---- */
+    {code:"GEN150", name:"Professionalism and Ethics", credits:3, group:"ge-inn", prereq:[], coreq:[],
+     desc:"Professional conduct, ethical reasoning and workplace responsibility."},
+    {code:"GEN131", name:"Creativity and Problem Solving", credits:3, group:"ge-inn-e", prereq:[], coreq:[],
+     desc:"Techniques for framing problems and generating original solutions."},
+    {code:"BUS101", name:"Entrepreneurship Essentials", credits:3, group:"ge-inn-e", prereq:[], coreq:[],
+     desc:"Turning an idea into a venture: opportunity, model, first customers."},
+    {code:"ENI110", name:"Intro. to Innovation and Creativity", credits:3, group:"ge-inn-e", prereq:[], coreq:[],
+     desc:"How innovation happens, and how to practise it deliberately."},
+    {code:"ENI140", name:"Design Thinking", credits:3, group:"ge-inn-e", prereq:[], coreq:[],
+     desc:"Empathise, define, ideate, prototype, test — applied to real briefs."},
+    {code:"ENI150", name:"Innovation in Business Models", credits:3, group:"ge-inn-e", prereq:[], coreq:[],
+     desc:"Business model patterns and how firms reinvent them."},
+    {code:"ENI160", name:"Innovation and Globalization", credits:3, group:"ge-inn-e", prereq:[], coreq:[],
+     desc:"Innovation across borders, markets and cultures."},
+
+    /* ---- Global Citizen ---- */
+    {code:"INF120", name:"Computers and Information Systems", credits:3, group:"ge-glo", prereq:["DPS095"], coreq:[],
+     desc:"Hardware, software, networks and information systems in organisations."},
+    {code:"GEN201", name:"Globalization and Sustainability", credits:3, group:"ge-glo-e", prereq:[], coreq:[],
+     desc:"Global systems and the sustainability pressures acting on them."},
+    {code:"GEN202", name:"Global Citizenship in the Digital Age", credits:3, group:"ge-glo-e", prereq:[], coreq:[],
+     desc:"Digital society, identity and civic responsibility online."},
+    {code:"BUS201", name:"Global Economics and Trade", credits:3, group:"ge-glo-e", prereq:[], coreq:[],
+     desc:"Trade, markets and the economics that connect countries."},
+
+    /* ---- Art & Humanities ---- */
+    {code:"HST101", name:"Islamic Culture and Values", credits:3, group:"ge-art", prereq:[], coreq:[],
+     desc:"Islamic thought, culture and the values that shape them."},
+    {code:"HST102", name:"Kuwait History", credits:3, group:"ge-art-1", prereq:[], coreq:[],
+     desc:"Kuwait from its founding through its modern state."},
+    {code:"ARB101", name:"Arabic Communication Skills", credits:3, group:"ge-art-1", prereq:[], coreq:[],
+     desc:"Formal Arabic writing and speaking for academic and work settings."},
+    {code:"ART101", name:"Art Appreciation", credits:3, group:"ge-art-1", prereq:[], coreq:[],
+     desc:"Reading works of art: form, context and interpretation."},
+    {code:"ART102", name:"Intro. to Media and Communication", credits:3, group:"ge-art-1", prereq:[], coreq:[],
+     desc:"Media systems, messages and their effect on audiences."},
+    {code:"PHL101", name:"Introduction to Philosophy", credits:3, group:"ge-art-2", prereq:[], coreq:[],
+     desc:"Core questions in knowledge, mind, ethics and logic."},
+    {code:"LAW101", name:"Law and Society", credits:3, group:"ge-art-2", prereq:[], coreq:[],
+     desc:"How legal systems work and where they touch daily life."},
+    {code:"PSY101", name:"Introduction to Psychology", credits:3, group:"ge-art-2", prereq:[], coreq:[],
+     desc:"Behaviour and mental processes, from perception to personality."},
+    {code:"SOC101", name:"Introduction to Sociology", credits:3, group:"ge-art-2", prereq:[], coreq:[],
+     desc:"Groups, institutions and social structure."},
+    {code:"BUS300", name:"Career Planning", credits:3, group:"ge-art-2", prereq:[], coreq:[],
+     desc:"Career strategy, job search and professional self-presentation."},
+
+    /* ---- GE Math & Science ---- */
+    {code:"MAT101", name:"Calculus I", credits:3, group:"ge-mat", prereq:["IMP099"], coreq:[],
+     desc:"Limits, derivatives and an introduction to integration."},
+    {code:"PHY101", name:"Physics I", credits:3, group:"ge-mat", prereq:[], coreq:["MAT101"],
+     desc:"Mechanics: motion, forces, energy and momentum."},
+
+    /* ---- College: Math & Science ---- */
+    {code:"PHY105", name:"Physics Lab I", credits:1, group:"col-mat", prereq:[], coreq:["PHY101"],
+     desc:"Mechanics experiments, measurement and error analysis."},
+    {code:"MAT102", name:"Calculus II", credits:3, group:"col-mat", prereq:["MAT101"], coreq:[],
+     desc:"Integration techniques, sequences and series."},
+    {code:"MAT221", name:"Number Theory", credits:3, group:"col-mat", prereq:["MAT102"], coreq:[],
+     desc:"Divisibility, congruences and primes — the base for cryptography."},
+    {code:"MAT120", name:"Discrete Mathematics", credits:3, group:"col-mat", prereq:["IMP099"], coreq:[],
+     desc:"Logic, sets, relations, induction, graphs and counting."},
+    {code:"MAT202", name:"Linear Algebra", credits:3, group:"col-mat", prereq:["MAT101"], coreq:[],
+     desc:"Vectors, matrices, spaces, eigenvalues and transformations."},
+    {code:"MAT240", name:"Differential Equations", credits:3, group:"col-mat", prereq:["MAT102"], coreq:[],
+     desc:"First and second order ODEs and their applications."},
+    {code:"ENG304", name:"Engineering Probability & Statistics", credits:3, group:"col-mat", prereq:["MAT102"], coreq:[],
+     desc:"Probability, distributions, estimation and hypothesis testing."},
+    {code:"ENG308", name:"Numerical Methods", credits:3, group:"col-mat", prereq:["MAT202","MAT240"], coreq:[],
+     desc:"Computational solutions to equations, systems and integrals."},
+    {code:"BIO101", name:"Biology I", credits:3, group:"col-sci", prereq:["IMP099"], coreq:[],
+     desc:"Cells, genetics and the basics of living systems."},
+    {code:"CHM101", name:"Chemistry I", credits:3, group:"col-sci", prereq:["IMP099"], coreq:[],
+     desc:"Atomic structure, bonding, stoichiometry and reactions."},
+    {code:"BIO105", name:"Biology I Lab", credits:1, group:"col-scil", prereq:[], coreq:["BIO101"],
+     desc:"Laboratory work supporting Biology I."},
+    {code:"CHM105", name:"Chemistry I Lab", credits:1, group:"col-scil", prereq:[], coreq:["CHM101"],
+     desc:"Laboratory work supporting Chemistry I."},
+
+    /* ---- College: Computing ---- */
+    {code:"CCS120", name:"Computational Thinking & Programming", credits:3, group:"col-cs", prereq:["MAT120"], coreq:[],
+     desc:"Problem decomposition, algorithms and your first real programs."},
+    {code:"CCS121", name:"Computational Thinking & Programming Lab", credits:1, group:"col-cs", prereq:[], coreq:["CCS120"],
+     desc:"Hands-on programming practice alongside CCS120."},
+    {code:"CCS200", name:"Digital Logic and Design", credits:3, group:"col-cs", prereq:["PHY101"], coreq:[],
+     desc:"Gates, boolean algebra, combinational and sequential circuits."},
+    {code:"CCS220", name:"Object-Oriented Design & Programming", credits:3, group:"col-cs", prereq:["CCS120"], coreq:[],
+     desc:"Classes, inheritance, polymorphism and object-oriented design."},
+    {code:"CCS221", name:"Object-Oriented Design & Programming Lab", credits:1, group:"col-cs", prereq:[], coreq:["CCS220"],
+     desc:"Lab projects that build the OOP concepts in code."},
+    {code:"CCS230", name:"Fundamentals of Database Systems", credits:3, group:"col-cs", prereq:["CCS220","MAT120"], coreq:[],
+     desc:"Relational modelling, SQL, normalisation and transactions."},
+    {code:"CCS231", name:"Fundamentals of Database Systems Lab", credits:1, group:"col-cs", prereq:[], coreq:["CCS230"],
+     desc:"Building and querying real databases."},
+    {code:"CCS241", name:"Fundamentals of Computer Networks", credits:3, group:"col-cs", prereq:["CCS200"], coreq:[],
+     desc:"Layered protocols, addressing, routing and the internet stack."},
+    {code:"CCS270", name:"Data Structures and Algorithms", credits:3, group:"col-cs", prereq:["CCS220"], coreq:[],
+     desc:"Lists, trees, hashing, graphs and complexity analysis."},
+    {code:"CCS271", name:"Data Structures and Algorithms Lab", credits:1, group:"col-cs", prereq:[], coreq:["CCS270"],
+     desc:"Implementing and measuring the structures from CCS270."},
+    {code:"CCS320", name:"Fundamentals of Operating Systems", credits:3, group:"col-cs", prereq:["CCS270"], coreq:[],
+     desc:"Processes, threads, scheduling, memory and file systems."},
+    {code:"CCS330", name:"Web Engineering", credits:3, group:"col-cs", prereq:["CCS230"], coreq:[],
+     desc:"Full-stack web applications, from markup to server and data."},
+    {code:"CCS331", name:"Web Engineering Lab", credits:1, group:"col-cs", prereq:[], coreq:["CCS330"],
+     desc:"Shipping a working web application in the lab."},
+
+    /* ---- Program: SWE core ---- */
+    {code:"SWE301", name:"Software Process and Methodologies", credits:3, group:"prg-core", prereq:["CCS230"], coreq:[],
+     desc:"Lifecycle models, agile practice and how teams actually ship."},
+    {code:"SWE305", name:"Software Requirements Engineering", credits:3, group:"prg-core", prereq:["CCS230"], coreq:[],
+     desc:"Eliciting, specifying, validating and managing requirements."},
+    {code:"SWE306", name:"Software Requirements Engineering Lab", credits:1, group:"prg-core", prereq:[], coreq:["SWE305"],
+     desc:"Producing a full requirements document for a real system."},
+    {code:"SWE310", name:"Human-Computer Interaction", credits:3, group:"prg-core", prereq:["SWE301"], coreq:[],
+     desc:"Usability, interaction design and evaluating interfaces with users."},
+    {code:"SWE311", name:"Human-Computer Interaction Lab", credits:1, group:"prg-core", prereq:[], coreq:["SWE310"],
+     desc:"Prototyping and user-testing interfaces."},
+    {code:"SWE340", name:"Software Design and Architecture", credits:3, group:"prg-core", prereq:["SWE305"], coreq:[],
+     desc:"Architectural styles, design patterns and structural trade-offs."},
+    {code:"SWE341", name:"Software Design and Architecture Lab", credits:1, group:"prg-core", prereq:[], coreq:["SWE340"],
+     desc:"Designing and documenting an architecture end to end."},
+    {code:"SWE345", name:"Software Modelling and Analysis", credits:3, group:"prg-core", prereq:["SWE301"], coreq:[],
+     desc:"UML and formal models used to reason about systems before building."},
+    {code:"SWE420", name:"Software Construction and Evolution", credits:3, group:"prg-core", prereq:["SWE340"], coreq:[],
+     desc:"Coding standards, refactoring, version control and maintenance."},
+    {code:"SWE421", name:"Software Construction and Evolution Lab", credits:1, group:"prg-core", prereq:[], coreq:["SWE420"],
+     desc:"Team construction work on an evolving codebase."},
+    {code:"SWE430", name:"Software Testing and Quality Assurance", credits:3, group:"prg-core", prereq:["SWE340"], coreq:[],
+     desc:"Test design, coverage, automation and quality processes."},
+    {code:"SWE431", name:"Software Testing and Quality Assurance Lab", credits:1, group:"prg-core", prereq:[], coreq:["SWE430"],
+     desc:"Writing and running real test suites."},
+    {code:"SWE440", name:"Software Security and Analysis", credits:3, group:"prg-core", prereq:["SWE430"], coreq:[],
+     desc:"Threat modelling, secure coding and static/dynamic analysis."},
+    {code:"SWE490", name:"Capstone Design 1", credits:3, group:"prg-core", prereq:[], coreq:[], minCredits:96,
+     desc:"Team capstone: proposal, requirements and design. Opens after 96 credits."},
+    {code:"SWE491", name:"Capstone Design 2", credits:3, group:"prg-core", prereq:["SWE490"], coreq:[],
+     desc:"Build, test and defend the capstone system."},
+
+    /* ---- Program: SWE electives ---- */
+    {code:"SWE480", name:"Internship", credits:3, group:"prg-e", prereq:[], coreq:[], approval:true,
+     desc:"Supervised industry placement. Needs program approval."},
+    {code:"SWE441", name:"Software Reliability and Software Quality", credits:3, group:"prg-e", prereq:["SWE340"], coreq:[],
+     desc:"Reliability modelling, fault tolerance and quality metrics."},
+    {code:"SWE442", name:"Software Engineering Ethics", credits:3, group:"prg-e", prereq:["SWE305"], coreq:[],
+     desc:"Professional codes, privacy, accountability and social impact."},
+    {code:"SWE443", name:"Software Project Management", credits:3, group:"prg-e", prereq:["SWE340","SWE345"], coreq:[],
+     desc:"Estimation, scheduling, risk and managing software teams."},
+    {code:"SWE444", name:"Modern Software Methodologies", credits:3, group:"prg-e", prereq:["SWE345"], coreq:[],
+     desc:"DevOps, continuous delivery and current engineering practice."},
+    {code:"SWE445", name:"Software Development and Maintenance", credits:3, group:"prg-e", prereq:["SWE340"], coreq:[],
+     desc:"Long-lived systems: legacy code, migration and maintenance."},
+    {code:"SWE447", name:"Cloud Computing", credits:3, group:"prg-e", prereq:["CCS330"], coreq:[],
+     desc:"Cloud service models, scaling, containers and distributed design."},
+    {code:"SWE495", name:"Special topics in Software Engineering", credits:3, group:"prg-e", prereq:[], coreq:[], approval:true,
+     desc:"Rotating advanced topic. Needs program approval."}
+  ],
+  notes: [
+    "Up to 3 credits of program electives may be taken from another college at 300 level or above, with approval from both the program and the college.",
+    "Preparatory courses (IEP099, DPS095, IMP099) carry no credit and are cleared by placement or an equivalent score. They start marked as cleared.",
+    "SWE490 Capstone Design 1 has no course prerequisite — it opens once 96 credits are passed."
+  ]
+};
+/* ============================================================
+   ENGINE — nothing here knows any course code. Every unlock,
+   every colour and every warning is derived from CURRICULUM.
+   ============================================================ */
+let DATA = CURRICULUM;
+let byCode = {}, groupById = {}, ORDER = [];
+const AREAS = ["Preparatory","General Education","College","Program"];
+const STATUS = {
+  completed:{label:"Completed", v:"--ok", hex:"#3DD68C"},
+  available:{label:"Available now", v:"--avail", hex:"#5B9DFF"},
+  coreq:{label:"Available with co-requisite", v:"--co", hex:"#F3B948"},
+  locked:{label:"Locked", v:"--lock", hex:"#FF6E6E"},
+  unplanned:{label:"Elective, not planned", v:"--none", hex:"#7A8299"}
+};
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const el = (t,c,h) => { const n=document.createElement(t); if(c)n.className=c; if(h!=null)n.innerHTML=h; return n; };
+const esc = s => String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const sum = a => a.reduce((x,y)=>x+y,0);
+
+function indexData(){
+  byCode={}; groupById={}; ORDER=[];
+  DATA.groups.forEach(g=>groupById[g.id]=g);
+  DATA.courses.forEach((c,i)=>{
+    c.prereq=c.prereq||[]; c.coreq=c.coreq||[]; c.idx=i;
+    byCode[c.code]=c; ORDER.push(c.code);
+  });
+  // reverse edges
+  DATA.courses.forEach(c=>{ c.unlocksPre=[]; c.unlocksCo=[]; });
+  DATA.courses.forEach(c=>{
+    c.prereq.forEach(p=>byCode[p]&&byCode[p].unlocksPre.push(c.code));
+    c.coreq.forEach(p=>byCode[p]&&byCode[p].unlocksCo.push(c.code));
+  });
+  computeDepth();
+}
+function computeDepth(){
+  // pass 1 finds the natural chain length; pass 2 pushes credit-gated
+  // courses (e.g. a capstone) past everything that feeds the gate.
+  const run=(gate)=>{
+    const memo={};
+    const walk=(code,stack)=>{
+      if(memo[code]!=null) return memo[code];
+      if(stack.has(code)) return 0;
+      stack.add(code);
+      const c=byCode[code]; let d=0;
+      c.prereq.forEach(p=>{ if(byCode[p]) d=Math.max(d, walk(p,stack)+1); });
+      c.coreq.forEach(p=>{ if(byCode[p]) d=Math.max(d, walk(p,stack)); });
+      if(c.minCredits && gate!=null) d=Math.max(d, gate);
+      stack.delete(code);
+      return memo[code]=d;
+    };
+    ORDER.forEach(c=>walk(c,new Set()));
+    return memo;
+  };
+  let memo=run(null);
+  const gate=Math.max(...ORDER.filter(c=>!byCode[c].minCredits).map(c=>memo[c]));
+  memo=run(gate);
+  ORDER.forEach(c=>byCode[c].depth=memo[c]);
+  // transitive descendant count = how much a course unlocks
+  const desc={};
+  const down=(code,stack)=>{
+    if(desc[code]) return desc[code];
+    if(stack.has(code)) return new Set();
+    stack.add(code);
+    const s=new Set();
+    [...byCode[code].unlocksPre, ...byCode[code].unlocksCo].forEach(n=>{
+      s.add(n); down(n,stack).forEach(x=>s.add(x));
+    });
+    stack.delete(code);
+    return desc[code]=s;
+  };
+  ORDER.forEach(c=>byCode[c].opens=down(c,new Set()).size);
+}
+
+/* ---------------- state ---------------- */
+const KEY="aasu-swe-planner-v1";
+let state, past=[], future=[];
+function blankState(){
+  return {
+    completed: DATA.courses.filter(c=>c.credits===0).map(c=>c.code), // prep starts cleared
+    sems: [[],[],[],[]],
+    pool: [],
+    gpa: "",
+    view: "catalog"
+  };
+}
+const comp = () => new Set(state.completed);
+const inPlanSet = () => new Set([...state.sems.flat(), ...state.pool]);
+const rawCredits = () => sum(state.completed.map(c=>byCode[c]?byCode[c].credits:0));
+
+function statusOf(code){
+  const c=byCode[code]; if(!c) return "locked";
+  const done=comp();
+  if(done.has(code)) return "completed";
+  const okPre = c.prereq.every(p=>done.has(p)) && (!c.minCredits || rawCredits()>=c.minCredits);
+  if(!okPre) return "locked";
+  return c.coreq.every(p=>done.has(p)) ? "available" : "coreq";
+}
+function displayStatus(code){
+  const s=statusOf(code);
+  if(s==="completed") return s;
+  const g=groupById[byCode[code].group];
+  if(g && g.choose!=="all" && !inPlanSet().has(code)) return "unplanned";
+  return s;
+}
+function missing(code){
+  const done=comp(), c=byCode[code];
+  return {
+    pre: c.prereq.filter(p=>!done.has(p)),
+    co: c.coreq.filter(p=>!done.has(p)),
+    credits: c.minCredits && rawCredits()<c.minCredits ? c.minCredits-rawCredits() : 0
+  };
+}
+/* courses that flip from locked to reachable when `code` is completed */
+function unlockedBy(code){
+  const done=comp();
+  if(done.has(code)) return [];
+  const after=new Set([...done, code]);
+  const reach = (set,x)=>{
+    const c=byCode[x];
+    if(!c.prereq.every(p=>set.has(p))) return false;
+    if(c.minCredits && rawCredits()+byCode[code].credits < c.minCredits) return false;
+    return true;
+  };
+  return ORDER.filter(x=>x!==code && !done.has(x) && !reach(done,x) && reach(after,x));
+}
+function ancestors(code){
+  const out=new Set(), st=[code];
+  while(st.length){ const x=st.pop();
+    [...byCode[x].prereq, ...byCode[x].coreq].forEach(p=>{ if(byCode[p]&&!out.has(p)){out.add(p); st.push(p);} });
+  }
+  return out;
+}
+function descendants(code){
+  const out=new Set(), st=[code];
+  while(st.length){ const x=st.pop();
+    [...byCode[x].unlocksPre, ...byCode[x].unlocksCo].forEach(p=>{ if(!out.has(p)){out.add(p); st.push(p);} });
+  }
+  return out;
+}
+
+/* ------------- graduation progress (group aware) ------------- */
+function groupProgress(){
+  const done=comp();
+  return DATA.groups.filter(g=>g.credits>0).map(g=>{
+    const members = DATA.courses.filter(c=>c.group===g.id);
+    const earned = Math.min(g.credits, sum(members.filter(c=>done.has(c.code)).map(c=>c.credits)));
+    return {...g, earned, members};
+  });
+}
+function totals(){
+  const gp=groupProgress();
+  const earned=sum(gp.map(g=>g.earned));
+  const total=DATA.program.totalCredits;
+  return {earned, total, remaining:Math.max(0,total-earned), pct: total? earned/total*100 : 0, gp};
+}
+
+/* ---------------- history ---------------- */
+function snapshot(){ return JSON.stringify({completed:state.completed, sems:state.sems, pool:state.pool, gpa:state.gpa}); }
+function commit(fn, label){
+  const before=snapshot();
+  fn();
+  if(snapshot()!==before){ past.push(before); if(past.length>80)past.shift(); future=[]; }
+  save(); renderAll(); if(label) toast(label);
+}
+function undo(){ if(!past.length)return; future.push(snapshot()); apply(past.pop()); toast("Undone"); }
+function redo(){ if(!future.length)return; past.push(snapshot()); apply(future.pop()); toast("Redone"); }
+function apply(json){ const s=JSON.parse(json); Object.assign(state,s); save(); renderAll(); }
+
+/* ---------------- storage ----------------
+   Uses Claude's artifact storage when it exists, otherwise the
+   browser's localStorage (e.g. when hosted on GitHub Pages).      */
+async function save(){
+  const v=JSON.stringify({state, curriculum:DATA.program.catalog});
+  try{ if(window.storage && window.storage.set){ await window.storage.set(KEY, v); return; } }catch(e){}
+  try{ localStorage.setItem(KEY, v); }catch(e){}
+}
+async function load(){
+  let raw=null;
+  try{
+    if(window.storage && window.storage.get){ const r=await window.storage.get(KEY); raw=r&&r.value; }
+  }catch(e){}
+  if(!raw){ try{ raw=localStorage.getItem(KEY); }catch(e){} }
+  try{ if(raw){ const d=JSON.parse(raw); if(d.state) return d.state; } }catch(e){}
+  return null;
+}
+
+/* ---------------- toast ---------------- */
+let toastT;
+function toast(msg){
+  const t=$("#toast"); t.textContent=msg; t.classList.add("on");
+  clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("on"),2600);
+}
+
+/* ---------------- suggested plan (canonical) ---------------- */
+let SUGGEST={};
+function defaultElectives(){
+  const picks=[];
+  DATA.groups.forEach(g=>{
+    if(g.choose==="all"||!g.credits) return;
+    const members=DATA.courses.filter(c=>c.group===g.id);
+    const chosen=members.filter(c=>state.completed.includes(c.code)||inPlanSet().has(c.code)).map(c=>c.code);
+    const rest=members.filter(c=>!chosen.includes(c.code)&&!c.approval).map(c=>c.code);
+    picks.push(...chosen.slice(0,g.choose), ...rest.slice(0,Math.max(0,g.choose-chosen.length)));
+  });
+  return picks;
+}
+function targetSet(){
+  const req=DATA.courses.filter(c=>groupById[c.group] && groupById[c.group].choose==="all" && c.credits>0).map(c=>c.code);
+  return new Set([...req, ...defaultElectives()]);
+}
+function coreqBundle(code, done, targets){
+  const out=[], seen=new Set(), st=[code];
+  while(st.length){
+    const x=st.pop(); if(seen.has(x))continue; seen.add(x);
+    if(done.has(x)) continue;
+    if(x!==code && !targets.has(x)) return null;
+    out.push(x);
+    byCode[x].coreq.forEach(p=>{ if(byCode[p] && !done.has(p)) st.push(p); });
+  }
+  return out;
+}
+function buildPlan(cap, fromCompleted){
+  const done=new Set(fromCompleted);
+  let credits=sum([...done].map(c=>byCode[c]?byCode[c].credits:0));
+  const targets=targetSet();
+  [...targets].forEach(t=>{ if(done.has(t)) targets.delete(t); });
+  const sems=[]; let guard=0;
+  const ok=(x)=> byCode[x].prereq.every(p=>done.has(p)) && (!byCode[x].minCredits || credits>=byCode[x].minCredits);
+  while(targets.size && guard++<24){
+    const sem=[]; let cc=0;
+    const ready=[...targets].filter(ok)
+      .sort((a,b)=> (byCode[b].opens-byCode[a].opens) || (byCode[a].depth-byCode[b].depth) || (byCode[b].credits-byCode[a].credits));
+    for(const code of ready){
+      if(sem.includes(code)) continue;
+      const bundle=coreqBundle(code, done, targets);
+      if(!bundle) continue;
+      const add=bundle.filter(x=>!sem.includes(x));
+      if(!add.every(ok)) continue;
+      const addCr=sum(add.map(x=>byCode[x].credits));
+      if(cc+addCr>cap) continue;
+      sem.push(...add); cc+=addCr;
+      // keep a lecture and the labs attached to it in the same semester
+      add.slice().forEach(y=>byCode[y].unlocksCo.forEach(dep=>{
+        if(sem.includes(dep) || !targets.has(dep)) return;
+        if(!byCode[dep].prereq.every(p=>done.has(p))) return;
+        if(!byCode[dep].coreq.every(p=>done.has(p)||sem.includes(p))) return;
+        if(cc+byCode[dep].credits>cap) return;
+        sem.push(dep); cc+=byCode[dep].credits;
+      }));
+    }
+    if(!sem.length) break;
+    sem.forEach(x=>{done.add(x); targets.delete(x);});
+    credits+=cc;
+    sems.push(sem);
+  }
+  return sems;
+}
+function computeSuggestions(){
+  const prep=DATA.courses.filter(c=>c.credits===0).map(c=>c.code);
+  const plan=buildPlan(16, prep);
+  SUGGEST={};
+  plan.forEach((s,i)=>s.forEach(c=>SUGGEST[c]=i+1));
+}
+
+/* ---------------- plan validation ---------------- */
+function validate(){
+  const done=comp(), issues=[];
+  const where={}; state.sems.forEach((s,i)=>s.forEach(c=>where[c]=i));
+  const creditsBefore=i=>rawCredits()+sum(state.sems.slice(0,i).flat().map(c=>byCode[c]?byCode[c].credits:0));
+  state.sems.forEach((s,i)=>s.forEach(code=>{
+    const c=byCode[code]; if(!c) return;
+    c.prereq.forEach(p=>{
+      if(done.has(p)) return;
+      if(where[p]==null) issues.push({code,sem:i,text:`needs <b>${p}</b> first — it isn't completed or scheduled anywhere.`});
+      else if(where[p]>=i) issues.push({code,sem:i,text:`needs <b>${p}</b> first, but ${p} sits in semester ${where[p]+1}.`});
+    });
+    c.coreq.forEach(p=>{
+      if(done.has(p)) return;
+      if(where[p]==null) issues.push({code,sem:i,text:`must be taken with <b>${p}</b> — ${p} isn't scheduled.`});
+      else if(where[p]>i) issues.push({code,sem:i,text:`must be taken with or after <b>${p}</b>, which is in semester ${where[p]+1}.`});
+    });
+    if(c.minCredits && creditsBefore(i)<c.minCredits)
+      issues.push({code,sem:i,text:`opens after <b>${c.minCredits} credits</b>; only ${creditsBefore(i)} are passed by then.`});
+  }));
+  return issues;
+}
+/* ============================================================
+   VIEW — catalog, drawer, dashboard
+   ============================================================ */
+const F = { q:"", status:new Set(), level:new Set(), area:new Set() };
+const levelOf = c => { const m=c.code.match(/(\d{3})/); const n=m?+m[1]:0; return n<100?"Prep":Math.floor(n/100)*100+" level"; };
+const LEVELS = ["Prep","100 level","200 level","300 level","400 level"];
+const sc = code => `--sc:${STATUS[displayStatus(code)].hex}`;
+
+function renderFilters(){
+  const bar=$("#filters"); bar.innerHTML="";
+  bar.append(el("span","lbl","Status"));
+  Object.keys(STATUS).forEach(k=>{
+    const b=el("button",`chip s-${k}`,`<i class="dot" style="color:var(${STATUS[k].v})"></i>${STATUS[k].label}`);
+    b.setAttribute("aria-pressed", F.status.has(k));
+    b.onclick=()=>{ F.status.has(k)?F.status.delete(k):F.status.add(k); renderFilters(); renderCatalog(); };
+    bar.append(b);
+  });
+  bar.append(el("span","lbl","Level"));
+  LEVELS.forEach(k=>{
+    const b=el("button","chip",k);
+    b.setAttribute("aria-pressed", F.level.has(k));
+    b.onclick=()=>{ F.level.has(k)?F.level.delete(k):F.level.add(k); renderFilters(); renderCatalog(); };
+    bar.append(b);
+  });
+  const clear=el("button","chip","Clear filters");
+  clear.style.marginLeft="auto";
+  clear.onclick=()=>{ F.status.clear(); F.level.clear(); F.area.clear(); F.q=""; $("#q").value=""; renderFilters(); renderCatalog(); };
+  bar.append(clear);
+}
+
+function matches(code){
+  const c=byCode[code];
+  if(F.q){
+    const q=F.q.toLowerCase();
+    if(!(c.code.toLowerCase().includes(q) || c.name.toLowerCase().includes(q))) return false;
+  }
+  if(F.status.size && !F.status.has(displayStatus(code))) return false;
+  if(F.level.size && !F.level.has(levelOf(c))) return false;
+  return true;
+}
+
+function courseCard(code){
+  const c=byCode[code], st=displayStatus(code), m=missing(code), done=comp();
+  const card=el("button","card"+(state.sel===code?" sel":"")); card.style.cssText=sc(code);
+  card.setAttribute("aria-label",`${c.code} ${c.name}, ${STATUS[st].label}`);
+  let reqs="";
+  if(c.prereq.length) reqs+=c.prereq.map(p=>`<span class="pill ${done.has(p)?'done':'miss'}" title="Prerequisite">${p}</span>`).join("");
+  if(c.coreq.length) reqs+=c.coreq.map(p=>`<span class="pill ${done.has(p)?'done':'co'}" title="Co-requisite">↔ ${p}</span>`).join("");
+  if(c.minCredits) reqs+=`<span class="pill ${m.credits?'miss':'done'}">${c.minCredits} CH passed</span>`;
+  if(c.approval) reqs+=`<span class="pill">approval</span>`;
+  if(!reqs) reqs=`<span style="color:var(--dim)">no requirements</span>`;
+  card.innerHTML=`
+    <div class="row1"><span class="code">${c.code}</span><span class="ch">${c.credits} CH</span></div>
+    <div class="cname">${esc(c.name)}</div>
+    <div class="reqline">${reqs}</div>
+    <div class="statusline">
+      <i class="sdot"></i><span class="stext">${STATUS[st].label}</span>
+      <span class="toggle${done.has(code)?' on':''}" data-t="${code}">${done.has(code)?'✓ Passed':'Mark passed'}</span>
+    </div>`;
+  card.querySelector(".toggle").onclick=e=>{ e.stopPropagation(); toggleDone(code); };
+  card.onclick=()=>openCourse(code);
+  return card;
+}
+
+function renderCatalog(){
+  const wrap=$("#catalog"); wrap.innerHTML="";
+  let shown=0;
+  AREAS.forEach(area=>{
+    const groups=DATA.groups.filter(g=>g.area===area);
+    const codes=DATA.courses.filter(c=>groups.some(g=>g.id===c.group)).map(c=>c.code).filter(matches);
+    if(!codes.length) return;
+    shown+=codes.length;
+    const need=sum(groups.map(g=>g.credits));
+    const got=sum(groupProgress().filter(g=>g.area===area).map(g=>g.earned));
+    const sec=el("section");
+    sec.append(Object.assign(el("div","secthead",
+      `<h2>${area}</h2><span class="meta">${need?got+" / "+need+" CH":"no credit"}</span>
+       <span class="bar"><i style="width:${need?got/need*100:0}%"></i></span>`),{}));
+    const grid=el("div","grid");
+    groups.forEach(g=>{
+      const list=codes.filter(c=>byCode[c].group===g.id);
+      if(!list.length) return;
+      if(g.choose!=="all"){
+        const head=el("div","",`<div style="grid-column:1/-1;font-size:11px;color:var(--dim);margin:6px 0 -4px">
+          ${esc(g.name)} — choose ${g.choose}</div>`);
+        head.style.gridColumn="1/-1"; grid.append(head);
+      }
+      list.forEach(c=>grid.append(courseCard(c)));
+    });
+    sec.append(grid); wrap.append(sec);
+  });
+  if(!shown) wrap.append(el("div","empty","<h3>Nothing matches</h3><p>Try a different code, name or filter.</p>"));
+}
+
+/* ---------------- drawer ---------------- */
+function linkRow(code, tag){
+  const c=byCode[code];
+  const b=el("button","link",`<span class="cd">${c.code}</span><span class="nm">${esc(c.name)}</span>
+    <span class="tg">${tag||STATUS[displayStatus(code)].label}</span>`);
+  b.style.cssText=sc(code);
+  b.onclick=()=>openCourse(code);
+  return b;
+}
+function openCourse(code){
+  state.sel=code;
+  const c=byCode[code], st=displayStatus(code), m=missing(code), done=comp();
+  const d=$("#drawer");
+  const un=[...new Set([...c.unlocksPre,...c.unlocksCo])];
+  const indirect=[...descendants(code)].filter(x=>!un.includes(x));
+  const nowOpens=unlockedBy(code);
+  d.innerHTML=`
+    <div class="dhead" style="${sc(code)}">
+      <button class="iconbtn close" id="dclose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      <span class="code">${c.code}</span>
+      <h2>${esc(c.name)}</h2>
+      <div class="statusline" style="border:none;padding:0;margin:0">
+        <i class="sdot"></i><span class="stext">${STATUS[st].label}</span>
+        <span class="ch" style="margin-left:auto">${c.credits} CH</span>
+      </div>
+    </div>
+    <div class="dbody scroll">
+      <div class="dactions">
+        <button class="btn ${done.has(code)?'':'primary'}" id="dtoggle">${done.has(code)?'Mark as not passed':'Mark as passed'}</button>
+        <button class="btn" id="dplan">${inPlanSet().has(code)?'Remove from plan':'Add to plan'}</button>
+      </div>
+      <div class="dsec"><h4>About</h4><p>${esc(c.desc||"No description provided in the major sheet.")}</p></div>
+      <div class="dsec"><h4>Requirement group</h4><p>${esc(groupById[c.group]?groupById[c.group].name:"—")} · ${esc(groupById[c.group]?groupById[c.group].area:"")}${groupById[c.group]&&groupById[c.group].choose!=="all"?` · choose ${groupById[c.group].choose}`:""}</p></div>
+      <div class="dsec" id="dpre"></div>
+      <div class="dsec" id="dco"></div>
+      <div class="dsec" id="dunlock"></div>
+      <div class="dsec" id="dind"></div>
+      <div class="dsec"><h4>Suggested semester</h4><p>${SUGGEST[code]?`Semester ${SUGGEST[code]} of the recommended ${Object.values(SUGGEST).reduce((a,b)=>Math.max(a,b),0)}-semester path`:"Elective — place it wherever its prerequisites are met."}</p></div>
+      <div class="dsec"><h4>Dependency map</h4><div class="minigraph" id="dgraph"></div></div>
+    </div>`;
+  d.classList.add("open"); d.setAttribute("aria-hidden","false"); $("#scrim").classList.add("on");
+  $("#dclose").onclick=closeDrawer;
+  $("#dtoggle").onclick=()=>toggleDone(code);
+  $("#dplan").onclick=()=>togglePlan(code);
+
+  const pre=$("#dpre");
+  pre.innerHTML=`<h4>Prerequisites${c.minCredits?" & gates":""}</h4>`;
+  const pl=el("div","linklist");
+  if(!c.prereq.length && !c.minCredits) pl.append(el("p","","Nothing. You can take this whenever it's offered."));
+  c.prereq.forEach(p=>byCode[p]&&pl.append(linkRow(p, done.has(p)?"passed":"still needed")));
+  if(c.minCredits) pl.append(el("p","",`Needs <b>${c.minCredits} credits</b> passed. ${m.credits?`You are ${m.credits} short.`:"You've met it."}`));
+  if(c.approval) pl.append(el("p","","Also needs program approval."));
+  pre.append(pl);
+
+  const co=$("#dco");
+  co.innerHTML="<h4>Co-requisites</h4>";
+  const cl=el("div","linklist");
+  if(!c.coreq.length) cl.append(el("p","","None."));
+  c.coreq.forEach(p=>byCode[p]&&cl.append(linkRow(p, done.has(p)?"passed":"take together")));
+  co.append(cl);
+
+  const uk=$("#dunlock");
+  uk.innerHTML=`<h4>Unlocks directly${nowOpens.length?` · ${nowOpens.length} open right now`:""}</h4>`;
+  const ul=el("div","linklist");
+  if(!un.length) ul.append(el("p","","Nothing depends on this course."));
+  un.forEach(x=>ul.append(linkRow(x, c.unlocksCo.includes(x)?"co-requisite":"prerequisite")));
+  uk.append(ul);
+
+  const ind=$("#dind");
+  ind.innerHTML=`<h4>Opens further down the chain (${indirect.length})</h4>`;
+  ind.append(el("p","", indirect.length? indirect.map(x=>`<span class="pill" style="margin:2px 3px 0 0;display:inline-block">${x}</span>`).join("") : "Nothing indirect."));
+
+  drawMini(code, $("#dgraph"));
+  renderGraph();
+}
+function closeDrawer(){
+  state.sel=null;
+  $("#drawer").classList.remove("open"); $("#drawer").setAttribute("aria-hidden","true");
+  $("#scrim").classList.remove("on"); renderGraph(); renderCatalog();
+}
+function drawMini(code, host){
+  const c=byCode[code];
+  const L=c.prereq.concat(c.coreq).filter(x=>byCode[x]);
+  const R=[...new Set([...c.unlocksPre,...c.unlocksCo])];
+  const rows=Math.max(L.length,R.length,1), H=Math.max(110, rows*40+30), W=390;
+  const nodeH=26, colW=112;
+  const pos=(arr,x)=>arr.map((n,i)=>({code:n,x,y:H/2 - (arr.length-1)*20 + i*40 - nodeH/2}));
+  const left=pos(L,6), right=pos(R,W-colW-6), me={code,x:W/2-colW/2,y:H/2-nodeH/2};
+  const col=k=>STATUS[displayStatus(k)].hex;
+  const box=n=>`<g><rect x="${n.x}" y="${n.y}" width="${colW}" height="${nodeH}" rx="8"
+      fill="${col(n.code)}" fill-opacity=".13" stroke="${col(n.code)}" stroke-opacity=".65"/>
+      <text x="${n.x+colW/2}" y="${n.y+17}" text-anchor="middle" style="font-family:var(--mono)" font-size="10.5"
+      font-weight="700" fill="${col(n.code)}">${n.code}</text></g>`;
+  const link=(a,b,dash)=>`<path d="M${a.x+colW} ${a.y+nodeH/2} C${a.x+colW+28} ${a.y+nodeH/2}, ${b.x-28} ${b.y+nodeH/2}, ${b.x-4} ${b.y+nodeH/2}"
+      fill="none" stroke="rgba(255,255,255,.28)" stroke-width="1.4" ${dash?'stroke-dasharray="4 4"':''} marker-end="url(#mtri)"/>`;
+  host.innerHTML=`<svg viewBox="0 0 ${W} ${H}">
+    <defs><marker id="mtri" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0 L8 4 L0 8 z" fill="rgba(255,255,255,.4)"/></marker></defs>
+    ${left.map(n=>link(n,me,c.coreq.includes(n.code))).join("")}
+    ${right.map(n=>link(me,n,byCode[n.code].coreq.includes(code))).join("")}
+    ${left.map(box).join("")}${right.map(box).join("")}${box(me)}
+    <rect x="${me.x-3}" y="${me.y-3}" width="${colW+6}" height="${nodeH+6}" rx="10" fill="none" stroke="${col(code)}" stroke-width="1.5"/>
+  </svg>`;
+}
+
+/* ---------------- actions ---------------- */
+function toggleDone(code){
+  const done=comp();
+  commit(()=>{
+    if(done.has(code)){
+      state.completed=state.completed.filter(c=>c!==code);
+    }else{
+      state.completed.push(code);
+      state.sems=state.sems.map(s=>s.filter(c=>c!==code));
+      state.pool=state.pool.filter(c=>c!==code);
+    }
+  }, done.has(code)? `${code} moved back to not passed` : `${code} passed — ${unlockedBy(code).length} course${unlockedBy(code).length===1?"":"s"} opened up`);
+}
+function togglePlan(code){
+  const inp=inPlanSet().has(code);
+  commit(()=>{
+    if(inp){ state.sems=state.sems.map(s=>s.filter(c=>c!==code)); state.pool=state.pool.filter(c=>c!==code); }
+    else state.pool.push(code);
+  }, inp? `${code} removed from the plan` : `${code} added to the pool`);
+}
+
+/* ---------------- dashboard ---------------- */
+function ring(pct,size,stroke){
+  const r=(size-stroke)/2, c=2*Math.PI*r;
+  return `<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}">
+    <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="rgba(255,255,255,.09)" stroke-width="${stroke}"/>
+    <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="url(#dg)" stroke-width="${stroke}" stroke-linecap="round"
+      transform="rotate(-90 ${size/2} ${size/2})" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-pct/100)}"
+      style="transition:stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1)"/>
+    <defs><linearGradient id="dg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7C6CFF"/><stop offset="1" stop-color="#2FD3E1"/></linearGradient></defs>
+  </svg>`;
+}
+function renderDash(){
+  const t=totals(), done=comp();
+  const counts={};
+  Object.keys(STATUS).forEach(k=>counts[k]=0);
+  ORDER.filter(c=>byCode[c].credits>0).forEach(c=>counts[displayStatus(c)]++);
+  const openers=ORDER.filter(c=>!done.has(c)).sort((a,b)=>byCode[b].opens-byCode[a].opens).slice(0,5);
+  const perSem=state.sems.map(s=>sum(s.map(c=>byCode[c]?byCode[c].credits:0)));
+  const maxSem=Math.max(1,...perSem);
+  const areas=AREAS.filter(a=>a!=="Preparatory");
+
+  $("#dash").innerHTML=`
+    <div class="panelc" style="grid-column:span 1">
+      <h3>Graduation</h3>
+      <div class="ringbox">
+        <div class="r">${ring(t.pct,112,9)}<div class="lbl"><b>${t.pct.toFixed(0)}%</b><span>done</span></div></div>
+        <div style="flex:1">
+          <div class="kv"><span>Completed</span><b style="color:var(--ok)">${t.earned} CH</b></div>
+          <div class="kv"><span>Remaining</span><b>${t.remaining} CH</b></div>
+          <div class="kv"><span>Degree total</span><b>${t.total} CH</b></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panelc">
+      <h3>Where you stand</h3>
+      <div class="stack">
+        ${Object.keys(STATUS).map(k=>`<div class="reqrow">
+          <i class="k" style="width:9px;height:9px;border-radius:3px;background:var(${STATUS[k].v})"></i>
+          <span class="t">${STATUS[k].label}</span><b style="font-family:var(--mono)">${counts[k]}</b></div>`).join("")}
+      </div>
+      <div style="margin-top:14px" class="kv"><span>Courses with credit</span><b>${ORDER.filter(c=>byCode[c].credits>0).length}</b></div>
+    </div>
+
+    <div class="panelc">
+      <h3>GPA</h3>
+      <input class="gpain" id="gpa" placeholder="e.g. 3.42" value="${esc(state.gpa||"")}" inputmode="decimal">
+      <p class="sub">Optional. Stored with your progress; nothing else reads it.</p>
+      <div style="margin-top:12px">
+        <div class="kv"><span>Credits passed</span><b>${rawCredits()}</b></div>
+        <div class="kv"><span>Capstone gate (96 CH)</span><b style="color:${rawCredits()>=96?'var(--ok)':'var(--mut)'}">${Math.min(100,(rawCredits()/96*100)).toFixed(0)}%</b></div>
+      </div>
+    </div>
+
+    <div class="panelc" style="grid-column:1/-1">
+      <h3>Requirement groups</h3>
+      <div class="stack">
+        ${areas.map(a=>`<div style="font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--dim);margin-top:6px">${a}</div>`+
+          t.gp.filter(g=>g.area===a).map(g=>`<div class="reqrow">
+            <span class="t">${esc(g.name)}</span>
+            <span class="b"><i style="width:${g.earned/g.credits*100}%"></i></span>
+            <span class="v">${g.earned}/${g.credits}</span></div>`).join("")).join("")}
+      </div>
+    </div>
+
+    <div class="panelc">
+      <h3>Highest leverage next</h3>
+      <div class="stack" id="openers"></div>
+      <p class="sub" style="margin-top:10px">Ranked by how many courses each one eventually opens.</p>
+    </div>
+
+    <div class="panelc">
+      <h3>Credits per planned semester</h3>
+      <div class="bars">${perSem.map((v,i)=>`<div class="b" style="height:${v/maxSem*100}%"><em>${v||""}</em><span>S${i+1}</span></div>`).join("")}</div>
+      <p class="sub" style="margin-top:22px">${state.sems.flat().length? "From the Planner tab." : "Nothing scheduled yet — build a plan in the Planner tab."}</p>
+    </div>`;
+
+  const oc=$("#openers");
+  openers.forEach(c=>oc.append(linkRow(c, `opens ${byCode[c].opens}`)));
+  $("#gpa").oninput=e=>{ state.gpa=e.target.value; save(); };
+}
+/* ============================================================
+   GRAPH — layered layout, pan/zoom, minimap, path tracing
+   ============================================================ */
+const NW=172, NH=52, GAPX=248, GAPY=70;
+let LAY={nodes:{},edges:[],w:0,h:0};
+let VT={x:40,y:20,k:.8}, dragging=false, moved=false;
+
+function layout(){
+  const cols={};
+  const areaRank=c=>AREAS.indexOf(groupById[byCode[c].group].area);
+  ORDER.slice().sort((a,b)=> areaRank(a)-areaRank(b) || a.localeCompare(b)).forEach(code=>{
+    const d=byCode[code].depth;
+    (cols[d]=cols[d]||[]).push(code);
+  });
+  // a level with dozens of entry-level courses gets folded into
+  // sub-columns so the canvas stays roughly screen-shaped
+  const MAXROWS=13;
+  const depths=Object.keys(cols).map(Number).sort((a,b)=>a-b);
+  const rowsAt={}, chunksAt={};
+  depths.forEach(d=>{
+    const n=cols[d].length;
+    chunksAt[d]=Math.ceil(n/MAXROWS);
+    rowsAt[d]=Math.ceil(n/chunksAt[d]);
+  });
+  const maxRows=Math.max(...depths.map(d=>rowsAt[d]));
+  LAY={nodes:{},edges:[],w:0,h:0};
+  let x=40;
+  depths.forEach(d=>{
+    const list=cols[d], rows=rowsAt[d], offset=(maxRows-rows)/2;
+    list.forEach((code,i)=>{
+      LAY.nodes[code]={x:x+Math.floor(i/rows)*(NW+24), y:40+((i%rows)+offset)*GAPY, d};
+    });
+    x += (chunksAt[d]-1)*(NW+24) + GAPX;
+  });
+  LAY.w=x; LAY.h=80+maxRows*GAPY;
+  ORDER.forEach(code=>{
+    byCode[code].prereq.forEach(p=>byCode[p]&&LAY.edges.push({from:p,to:code,type:"pre"}));
+    byCode[code].coreq.forEach(p=>byCode[p]&&LAY.edges.push({from:p,to:code,type:"co"}));
+  });
+}
+function edgePath(e){
+  const a=LAY.nodes[e.from], b=LAY.nodes[e.to];
+  const y1=a.y+NH/2, y2=b.y+NH/2;
+  if(b.x-(a.x+NW) < 30){            // same level: loop out to the left
+    const x=Math.min(a.x,b.x)-16;
+    return `M${a.x} ${y1} C${x-52} ${y1}, ${x-52} ${y2}, ${b.x-2} ${y2}`;
+  }
+  const x1=a.x+NW, x2=b.x-6, mx=(x1+x2)/2;
+  return `M${x1} ${y1} C${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`;
+}
+function renderGraph(){
+  const svg=$("#gsvg");
+  const sel=state.sel;
+  const anc=sel?ancestors(sel):null, des=sel?descendants(sel):null;
+  const rel=sel?new Set([sel,...anc,...des]):null;
+  const col=k=>STATUS[displayStatus(k)].hex;
+  const hit=code=>!F.q || byCode[code].code.toLowerCase().includes(F.q.toLowerCase()) || byCode[code].name.toLowerCase().includes(F.q.toLowerCase());
+
+  const edges=LAY.edges.map((e,i)=>{
+    const on=rel && rel.has(e.from) && rel.has(e.to);
+    const cls="edge"+(rel? (on?" hl trace":" dim"):"");
+    const c = on ? (e.type==="co"?"var(--co)":"var(--acc2)") : "rgba(255,255,255,.17)";
+    return `<path class="${cls}" d="${edgePath(e)}" stroke="${c}" stroke-width="${on?2.2:1.3}"
+      ${e.type==="co"&&!on?'stroke-dasharray="5 5"':''} marker-end="url(#${on?'triHL':'tri'})"
+      style="animation-delay:${(i%12)*.06}s"/>`;
+  }).join("");
+
+  const nodes=ORDER.map(code=>{
+    const n=LAY.nodes[code], c=byCode[code], st=displayStatus(code);
+    const dim = (rel && !rel.has(code)) || (F.q && !hit(code));
+    const isSel = code===sel;
+    return `<g class="node${dim?" dim":""}" data-c="${code}" transform="translate(${n.x},${n.y})">
+      <rect width="${NW}" height="${NH}" rx="13" fill="rgba(18,22,34,.92)" stroke="${col(code)}"
+        stroke-opacity="${isSel?1:.55}" stroke-width="${isSel?2.2:1.2}"/>
+      <rect width="${NW}" height="${NH}" rx="13" fill="${col(code)}" fill-opacity="${isSel?.20:.085}"/>
+      <rect x="0" y="12" width="3" height="${NH-24}" rx="2" fill="${col(code)}"/>
+      <text x="12" y="21" style="font-family:var(--mono)" font-size="11.5" font-weight="700" fill="${col(code)}">${c.code}</text>
+      <text x="${NW-11}" y="21" text-anchor="end" style="font-family:var(--mono)" font-size="9.5" fill="rgba(255,255,255,.42)">${c.credits} CH</text>
+      <text x="12" y="38" style="font-family:var(--body)" font-size="11" fill="rgba(233,237,247,.86)">${esc(c.name.length>26?c.name.slice(0,25)+"…":c.name)}</text>
+    </g>`;
+  }).join("");
+
+  svg.innerHTML=`<defs>
+      <marker id="tri" viewBox="0 0 9 9" refX="8" refY="4.5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+        <path d="M0 0 L9 4.5 L0 9 z" fill="rgba(255,255,255,.3)"/></marker>
+      <marker id="triHL" viewBox="0 0 9 9" refX="8" refY="4.5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M0 0 L9 4.5 L0 9 z" fill="#2FD3E1"/></marker>
+    </defs>
+    <g id="groot">${edges}${nodes}</g>`;
+  applyTransform();
+  svg.querySelectorAll(".node").forEach(g=>{
+    const code=g.dataset.c;
+    g.onclick=()=>openCourse(code);
+    g.onmouseenter=e=>showTip(e,code);
+    g.onmousemove=e=>moveTip(e);
+    g.onmouseleave=hideTip;
+  });
+  renderMinimap();
+}
+function applyTransform(){
+  const r=document.getElementById("groot");
+  if(r) r.setAttribute("transform",`translate(${VT.x},${VT.y}) scale(${VT.k})`);
+  renderMinimap();
+}
+function renderMinimap(){
+  const mm=$("#mmsvg"); if(!mm) return;
+  const s=Math.min(196/LAY.w, 126/LAY.h)*.94;
+  const ox=(196-LAY.w*s)/2, oy=(126-LAY.h*s)/2;
+  const box=$("#gsvg").getBoundingClientRect();
+  const vx=(-VT.x)/VT.k, vy=(-VT.y)/VT.k, vw=box.width/VT.k, vh=box.height/VT.k;
+  mm.innerHTML = ORDER.map(c=>{
+    const n=LAY.nodes[c];
+    return `<rect x="${ox+n.x*s}" y="${oy+n.y*s}" width="${NW*s}" height="${Math.max(2,NH*s)}" rx="1.5"
+      fill="${STATUS[displayStatus(c)].hex}" fill-opacity="${state.sel===c?1:.6}"/>`;
+  }).join("") + `<rect x="${ox+vx*s}" y="${oy+vy*s}" width="${vw*s}" height="${vh*s}" fill="rgba(124,108,255,.14)"
+    stroke="#7C6CFF" stroke-width="1" rx="2"/>`;
+  mm.dataset.s=s; mm.dataset.ox=ox; mm.dataset.oy=oy;
+}
+function showTip(e,code){
+  const c=byCode[code], m=missing(code), t=$("#gtip");
+  let extra="";
+  if(m.pre.length) extra=`<div style="color:var(--lock);margin-top:3px">missing ${m.pre.join(", ")}</div>`;
+  else if(m.co.length) extra=`<div style="color:var(--co);margin-top:3px">take with ${m.co.join(", ")}</div>`;
+  else if(m.credits) extra=`<div style="color:var(--lock);margin-top:3px">${m.credits} more credits needed</div>`;
+  t.innerHTML=`<b style="font-family:var(--mono)">${c.code}</b> ${esc(c.name)}
+    <div style="color:var(--dim);margin-top:2px">${c.credits} CH · opens ${c.opens} course${c.opens===1?"":"s"}</div>${extra}`;
+  t.style.opacity=1; moveTip(e);
+}
+function moveTip(e){
+  const t=$("#gtip"), w=$("#graphwrap").getBoundingClientRect();
+  t.style.left=Math.min(e.clientX-w.left+14, w.width-244)+"px";
+  t.style.top=(e.clientY-w.top+16)+"px";
+}
+function hideTip(){ $("#gtip").style.opacity=0; }
+
+function fitGraph(minK){
+  const b=$("#gsvg").getBoundingClientRect();
+  const k=Math.min(b.width/(LAY.w+80), b.height/(LAY.h+60), 1.1);
+  VT.k=Math.max(.12, minK? Math.max(k,minK) : k);
+  VT.x = minK && VT.k>k ? 28 : (b.width-LAY.w*VT.k)/2;
+  VT.y=(b.height-LAY.h*VT.k)/2;
+  applyTransform();
+}
+function zoomAt(cx,cy,f){
+  const b=$("#gsvg").getBoundingClientRect();
+  const px=(cx-b.left-VT.x)/VT.k, py=(cy-b.top-VT.y)/VT.k;
+  VT.k=Math.min(2.4,Math.max(.1,VT.k*f));
+  VT.x=cx-b.left-px*VT.k; VT.y=cy-b.top-py*VT.k;
+  applyTransform();
+}
+function initGraphEvents(){
+  const svg=$("#gsvg");
+  svg.addEventListener("wheel",e=>{ e.preventDefault(); zoomAt(e.clientX,e.clientY, e.deltaY<0?1.12:1/1.12); },{passive:false});
+  let sx,sy,ox,oy;
+  const down=e=>{ if(e.target.closest(".node"))return; dragging=true; moved=false; svg.classList.add("drag");
+    sx=e.clientX; sy=e.clientY; ox=VT.x; oy=VT.y; svg.setPointerCapture(e.pointerId); };
+  svg.addEventListener("pointerdown",down);
+  svg.addEventListener("pointermove",e=>{ if(!dragging)return; moved=true;
+    VT.x=ox+(e.clientX-sx); VT.y=oy+(e.clientY-sy); applyTransform(); });
+  const up=()=>{ dragging=false; svg.classList.remove("drag"); };
+  svg.addEventListener("pointerup",up); svg.addEventListener("pointercancel",up);
+  // pinch
+  let pd=0;
+  svg.addEventListener("touchstart",e=>{ if(e.touches.length===2) pd=Math.hypot(e.touches[0].clientX-e.touches[1].clientX, e.touches[0].clientY-e.touches[1].clientY); },{passive:true});
+  svg.addEventListener("touchmove",e=>{
+    if(e.touches.length!==2)return;
+    const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX, e.touches[0].clientY-e.touches[1].clientY);
+    if(pd) zoomAt((e.touches[0].clientX+e.touches[1].clientX)/2,(e.touches[0].clientY+e.touches[1].clientY)/2, d/pd);
+    pd=d;
+  },{passive:true});
+  $("#zin").onclick=()=>{const b=$("#gsvg").getBoundingClientRect(); zoomAt(b.left+b.width/2,b.top+b.height/2,1.25);};
+  $("#zout").onclick=()=>{const b=$("#gsvg").getBoundingClientRect(); zoomAt(b.left+b.width/2,b.top+b.height/2,.8);};
+  $("#zfit").onclick=fitGraph;
+  $("#minimap").onclick=e=>{
+    const mm=$("#mmsvg"), r=mm.getBoundingClientRect(), s=+mm.dataset.s, ox=+mm.dataset.ox, oy=+mm.dataset.oy;
+    const gx=((e.clientX-r.left)*(196/r.width)-ox)/s, gy=((e.clientY-r.top)*(126/r.height)-oy)/s;
+    const b=$("#gsvg").getBoundingClientRect();
+    VT.x=b.width/2-gx*VT.k; VT.y=b.height/2-gy*VT.k; applyTransform();
+  };
+}
+
+/* ============================================================
+   PLANNER — semester columns with drag & drop + validation
+   ============================================================ */
+let dragCode=null;
+function renderPlanner(){
+  const host=$("#sems"); host.innerHTML="";
+  const issues=validate();
+  const bad=new Set(issues.map(i=>i.code+"@"+i.sem));
+
+  const column=(title,codes,idx,isPool)=>{
+    const c=el("div","sem"+(isPool?" pool":""));
+    const cr=sum(codes.map(x=>byCode[x]?byCode[x].credits:0));
+    const errs=issues.filter(i=>i.sem===idx).length;
+    c.innerHTML=`<div class="semhead"><h3>${title}</h3><span class="n">${codes.length} course${codes.length===1?"":"s"}</span>
+      ${isPool?"":`<button class="rm" title="Remove semester">✕</button>`}</div>
+      <div class="semlist scroll"></div>
+      <div class="semfoot"><span>${cr} CH</span>${errs?`<span class="err">${errs} conflict${errs===1?"":"s"}</span>`:codes.length?`<span style="color:var(--ok)">clear</span>`:""}</div>`;
+    const list=c.querySelector(".semlist");
+    codes.forEach(code=>{
+      const cc=byCode[code]; if(!cc) return;
+      const it=el("div","item"+(bad.has(code+"@"+idx)?" bad":""));
+      it.style.cssText=sc(code); it.draggable=true;
+      it.innerHTML=`<i class="bar"></i><span class="cd">${cc.code}</span><span class="nm">${esc(cc.name)}</span><span class="cr">${cc.credits}</span>`;
+      it.ondragstart=e=>{ dragCode=code; it.classList.add("dragging"); e.dataTransfer.effectAllowed="move"; e.dataTransfer.setData("text/plain",code); };
+      it.ondragend=()=>{ it.classList.remove("dragging"); dragCode=null; };
+      it.onclick=()=>openCourse(code);
+      list.append(it);
+    });
+    if(!codes.length) list.append(el("div","",`<div style="color:var(--dim);font-size:11.5px;padding:14px 6px;text-align:center">
+      ${isPool?"Courses waiting to be scheduled land here.":"Drop courses here."}</div>`));
+    const over=e=>{ e.preventDefault(); c.classList.add("over"); };
+    c.addEventListener("dragover",over);
+    c.addEventListener("dragleave",()=>c.classList.remove("over"));
+    c.addEventListener("drop",e=>{
+      e.preventDefault(); c.classList.remove("over");
+      const code=dragCode||e.dataTransfer.getData("text/plain");
+      if(!code) return;
+      moveTo(code, isPool?null:idx);
+    });
+    if(!isPool) c.querySelector(".rm").onclick=()=>commit(()=>{
+      state.pool.push(...state.sems[idx]); state.sems.splice(idx,1);
+      if(!state.sems.length) state.sems=[[]];
+    },"Semester removed");
+    return c;
+  };
+
+  host.append(column("Unscheduled", state.pool, null, true));
+  state.sems.forEach((s,i)=>host.append(column(`Semester ${i+1}`, s, i, false)));
+  const add=el("button","addsem","＋ Add semester");
+  add.onclick=()=>commit(()=>state.sems.push([]),"Semester added");
+  host.append(add);
+
+  const ip=$("#issues");
+  ip.innerHTML=`<h3 style="font-family:var(--display);font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--mut);margin:0 0 12px">
+    Plan check</h3>`;
+  if(!issues.length){
+    ip.append(el("div","issue ok",`<b>No conflicts</b><br>Every scheduled course sits after its prerequisites.`));
+  }else{
+    issues.forEach(i=>{
+      const d=el("div","issue",`<b>${i.code}</b> in semester ${i.sem+1} ${i.text}`);
+      d.style.cursor="pointer"; d.onclick=()=>openCourse(i.code);
+      ip.append(d);
+    });
+  }
+  const left=DATA.courses.filter(c=>c.credits>0 && !comp().has(c.code) && !inPlanSet().has(c.code)).length;
+  ip.append(el("p","sub",`${left} course${left===1?"":"s"} not passed and not in the plan yet.`));
+}
+function moveTo(code, semIdx){
+  commit(()=>{
+    state.sems=state.sems.map(s=>s.filter(c=>c!==code));
+    state.pool=state.pool.filter(c=>c!==code);
+    if(semIdx==null) state.pool.push(code); else state.sems[semIdx].push(code);
+  });
+  const bad=validate().filter(i=>i.code===code);
+  if(bad.length) toast(`${code} ${bad[0].text.replace(/<\/?b>/g,"")}`);
+}
+/* ============================================================
+   SHELL — navigation, shortcuts, data in and out
+   ============================================================ */
+function setView(v){
+  state.view=v;
+  $$("#tabs .tab").forEach(t=>t.setAttribute("aria-selected", t.dataset.view===v));
+  $$(".view").forEach(s=>s.classList.toggle("on", s.id==="v-"+v));
+  if(v==="graph"){ renderGraph(); if(!VT.fitted){ fitGraph(.62); VT.fitted=true; } }
+  if(v==="planner") renderPlanner();
+  if(v==="dash") renderDash();
+  save();
+}
+function renderAll(){
+  computeSuggestions();
+  renderFilters(); renderCatalog(); renderGraph(); renderPlanner(); renderDash();
+  const t=totals(), c=2*Math.PI*15.5;
+  $("#miniarc").style.strokeDashoffset = c*(1-t.pct/100);
+  $("#minipct").textContent=Math.round(t.pct)+"%";
+  $("#undo").disabled=!past.length; $("#redo").disabled=!future.length;
+  $("#progName").textContent=DATA.program.name;
+  $("#progSub").textContent=`${DATA.program.school} · ${DATA.program.catalog}`;
+  if(state.sel && $("#drawer").classList.contains("open")) openCourse(state.sel);
+}
+
+function openModal(html){ $("#modalbox").innerHTML=html; $("#modal").classList.add("on"); }
+function closeModal(){ $("#modal").classList.remove("on"); }
+
+function menuModal(){
+  openModal(`
+    <h3>Planner menu</h3>
+    <p>Everything you build stays on this device and travels as plain JSON.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px">
+      <button class="btn" id="m-export">Export progress</button>
+      <button class="btn" id="m-import">Import progress</button>
+      <button class="btn" id="m-curr">Export curriculum</button>
+      <button class="btn" id="m-load">Load another major sheet</button>
+      <button class="btn" id="m-pdf">Save as PDF</button>
+      <button class="btn" id="m-reset">Reset everything</button>
+    </div>
+    <h3 style="font-size:13px">Keyboard</h3>
+    <div class="kbdlist" style="margin-top:10px">
+      <div><span>Search</span><kbd>/</kbd></div>
+      <div><span>Courses / Graph</span><kbd>C</kbd> <kbd>G</kbd></div>
+      <div><span>Planner / Progress</span><kbd>P</kbd> <kbd>D</kbd></div>
+      <div><span>Undo / Redo</span><kbd>⌘Z</kbd> <kbd>⇧⌘Z</kbd></div>
+      <div><span>Close panel</span><kbd>Esc</kbd></div>
+      <div><span>Zoom graph</span><kbd>+</kbd> <kbd>−</kbd> <kbd>0</kbd></div>
+      <div><span>Mark selected passed</span><kbd>Enter</kbd></div>
+      <div><span>This menu</span><kbd>?</kbd></div>
+    </div>
+    <p style="margin-top:18px;font-size:11.5px">${DATA.notes.map(n=>"· "+esc(n)).join("<br>")}</p>
+    <div style="text-align:right;margin-top:14px"><button class="btn primary" id="m-close">Done</button></div>`);
+  $("#m-close").onclick=closeModal;
+  $("#m-export").onclick=()=>{ download("progress.json", JSON.stringify({app:"aasu-planner",state},null,2)); toast("Progress exported"); };
+  $("#m-curr").onclick=()=>{ download("curriculum.json", JSON.stringify(DATA,null,2)); toast("Curriculum exported"); };
+  $("#m-import").onclick=()=>pick("progress");
+  $("#m-load").onclick=()=>pick("curriculum");
+  $("#m-pdf").onclick=()=>{ closeModal(); printSheet(); };
+  $("#m-reset").onclick=()=>{ commit(()=>{ Object.assign(state, blankState()); },"Everything reset"); closeModal(); };
+}
+let pickMode="progress";
+function pick(mode){ pickMode=mode; $("#fileinput").click(); }
+function download(name, text){
+  const a=el("a"); a.href=URL.createObjectURL(new Blob([text],{type:"application/json"}));
+  a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+$("#fileinput").onchange=e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const d=JSON.parse(r.result);
+      if(pickMode==="curriculum"||d.courses){
+        if(!d.courses||!d.groups||!d.program) throw new Error("missing courses, groups or program");
+        DATA=d; indexData(); layout(); VT.fitted=false;
+        past=[]; future=[];
+        state=blankState(); save(); renderAll(); fitGraph(); closeModal();
+        toast(`Loaded ${d.program.name}`);
+      }else{
+        const s=d.state||d;
+        if(!s.completed) throw new Error("no progress found");
+        commit(()=>{ Object.assign(state, blankState(), s); },"Progress imported");
+        closeModal();
+      }
+    }catch(err){ toast("That file didn't load: "+err.message); }
+    e.target.value="";
+  };
+  r.readAsText(f);
+};
+
+function printSheet(){
+  const t=totals(), done=comp();
+  const rows=arr=>arr.map(c=>`<tr><td>${c}</td><td>${esc(byCode[c].name)}</td><td>${byCode[c].credits}</td></tr>`).join("");
+  $("#printsheet").innerHTML=`
+    <h1>${esc(DATA.program.name)} — study plan</h1>
+    <div>${esc(DATA.program.school)} · catalog ${esc(DATA.program.catalog)} · printed ${new Date().toLocaleDateString()}</div>
+    <div class="sum"><span><b>${t.earned}</b> credits passed</span><span><b>${t.remaining}</b> remaining</span>
+      <span><b>${t.pct.toFixed(0)}%</b> toward graduation</span>${state.gpa?`<span><b>${esc(state.gpa)}</b> GPA</span>`:""}</div>
+    <h2>Passed (${state.completed.filter(c=>byCode[c]&&byCode[c].credits>0).length})</h2>
+    <table><tr><th>Code</th><th>Course</th><th>CH</th></tr>
+      ${rows(state.completed.filter(c=>byCode[c]&&byCode[c].credits>0))}</table>
+    ${state.sems.map((s,i)=>s.length?`<h2>Semester ${i+1} — ${sum(s.map(c=>byCode[c].credits))} CH</h2>
+      <table><tr><th>Code</th><th>Course</th><th>CH</th></tr>${rows(s)}</table>`:"").join("")}
+    ${state.pool.length?`<h2>Unscheduled</h2><table><tr><th>Code</th><th>Course</th><th>CH</th></tr>${rows(state.pool)}</table>`:""}
+    <h2>Requirement groups</h2>
+    <table><tr><th>Area</th><th>Group</th><th>Earned</th><th>Required</th></tr>
+      ${t.gp.map(g=>`<tr><td>${esc(g.area)}</td><td>${esc(g.name)}</td><td>${g.earned}</td><td>${g.credits}</td></tr>`).join("")}</table>`;
+  setTimeout(()=>{ try{ window.print(); }catch(e){ toast("Printing is blocked here — export the JSON instead."); } },80);
+}
+
+/* ---------------- events ---------------- */
+$$("#tabs .tab").forEach(t=>t.onclick=()=>setView(t.dataset.view));
+$("#q").oninput=e=>{ F.q=e.target.value.trim(); renderCatalog(); renderGraph(); };
+$("#undo").onclick=undo; $("#redo").onclick=redo;
+$("#menu").onclick=menuModal;
+$("#miniring").onclick=()=>setView("dash");
+$("#scrim").onclick=closeDrawer;
+$("#modal").onclick=e=>{ if(e.target.id==="modal") closeModal(); };
+$("#autoplan").onclick=()=>{
+  const cap=Math.max(3,Math.min(21,+$("#cap").value||16));
+  commit(()=>{
+    const sems=buildPlan(cap, state.completed);
+    state.sems = sems.length?sems:[[]];
+    state.pool = DATA.courses.filter(c=>c.credits>0 && !comp().has(c.code) && !sems.flat().includes(c.code)
+      && groupById[c.group].choose==="all").map(c=>c.code);
+  }, "Plan built — drag anything you'd rather move");
+};
+$("#fillpool").onclick=()=>commit(()=>{
+  const have=new Set([...state.sems.flat(), ...state.pool, ...state.completed]);
+  DATA.courses.forEach(c=>{ if(c.credits>0 && !have.has(c.code)) state.pool.push(c.code); });
+},"Pool filled");
+$("#clearplan").onclick=()=>commit(()=>{ state.sems=[[],[],[],[]]; state.pool=[]; },"Plan cleared");
+
+document.addEventListener("keydown",e=>{
+  const typing=/input|textarea/i.test(e.target.tagName);
+  if(e.key==="/" && !typing){ e.preventDefault(); $("#q").focus(); return; }
+  if((e.metaKey||e.ctrlKey) && e.key.toLowerCase()==="z"){ e.preventDefault(); e.shiftKey?redo():undo(); return; }
+  if(e.key==="Escape"){ if($("#modal").classList.contains("on")) closeModal(); else closeDrawer(); $("#q").blur(); return; }
+  if(typing) return;
+  const k=e.key.toLowerCase();
+  if(k==="c") setView("catalog");
+  if(k==="g") setView("graph");
+  if(k==="p") setView("planner");
+  if(k==="d") setView("dash");
+  if(k==="?") menuModal();
+  if(e.key==="Enter" && state.sel) toggleDone(state.sel);
+  if(state.view==="graph"){
+    const b=$("#gsvg").getBoundingClientRect();
+    if(k==="+"||k==="=") zoomAt(b.left+b.width/2,b.top+b.height/2,1.2);
+    if(k==="-") zoomAt(b.left+b.width/2,b.top+b.height/2,.83);
+    if(k==="0") fitGraph();
+  }
+});
+window.addEventListener("resize",()=>{ if(state.view==="graph") renderMinimap(); });
+
+/* ---------------- boot ---------------- */
+(async function boot(){
+  indexData();
+  state=blankState();
+  const saved=await load();
+  if(saved) Object.assign(state, blankState(), saved);
+  state.sel=null;
+  layout();
+  initGraphEvents();
+  renderAll();
+  setView(state.view||"catalog");
+  if(!saved) setTimeout(()=>toast("Mark what you've passed — everything else recalculates itself."),700);
+})();
+
+</script>
+</body>
+</html>
