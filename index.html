@@ -287,6 +287,20 @@ textarea{width:100%;height:190px;border-radius:12px;background:rgba(0,0,0,.35);b
   color:var(--mut);border:1px solid var(--stroke);background:rgba(255,255,255,.04);transition:.18s}
 .item .mv:hover{color:var(--txt);background:rgba(124,108,255,.18);border-color:rgba(124,108,255,.5)}
 
+/* ---------- gpa ---------- */
+.gsel{padding:6px 8px;border-radius:9px;background:#141826;border:1px solid var(--stroke);font-family:var(--mono);font-size:12px;color:var(--txt);max-width:100%}
+.glist{display:flex;flex-direction:column;gap:6px}
+.grow{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:11px;background:rgba(255,255,255,.035);border:1px solid var(--stroke)}
+.grow .cd{font-family:var(--mono);font-size:11px;font-weight:700;flex:none;width:58px}
+.grow .nm{flex:1;font-size:12px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.grow .cr{font-family:var(--mono);font-size:10px;color:var(--dim);flex:none}
+.grow .gsel{flex:none;width:62px}
+.gbase{margin-top:14px}
+.gbase summary{cursor:pointer;font-size:12px;color:var(--mut)}
+.gscale{display:flex;flex-wrap:wrap;gap:6px}
+.gscale span{font-family:var(--mono);font-size:11px;padding:4px 8px;border-radius:8px;border:1px solid var(--stroke);background:rgba(255,255,255,.035);color:var(--dim);display:flex;gap:6px}
+.gscale b{color:var(--txt)}
+
 /* touch screens: nothing may depend on hover */
 @media (hover:none){
   .semhead .rm{opacity:1}
@@ -356,6 +370,7 @@ textarea{width:100%;height:190px;border-radius:12px;background:rgba(0,0,0,.35);b
       <button class="tab" role="tab" data-view="graph" aria-selected="false"><span class="tl">Graph</span><kbd>G</kbd></button>
       <button class="tab" role="tab" data-view="planner" aria-selected="false"><span class="tl">Planner</span><kbd>P</kbd></button>
       <button class="tab" role="tab" data-view="dash" aria-selected="false"><span class="tl">Progress</span><kbd>D</kbd></button>
+      <button class="tab" role="tab" data-view="gpa" aria-selected="false"><span class="tl">GPA</span><kbd>A</kbd></button>
     </nav>
 
     <div class="spacer"></div>
@@ -426,6 +441,11 @@ textarea{width:100%;height:190px;border-radius:12px;background:rgba(0,0,0,.35);b
     <!-- DASHBOARD -->
     <section class="view" id="v-dash">
       <div class="scroll dash" id="dash"></div>
+    </section>
+
+    <!-- GPA CALCULATOR -->
+    <section class="view" id="v-gpa">
+      <div class="scroll dash" id="gpaview"></div>
     </section>
   </main>
 </div>
@@ -735,7 +755,11 @@ function blankState(){
     completed: DATA.courses.filter(c=>c.credits===0).map(c=>c.code), // prep starts cleared
     sems: [[],[],[],[]],
     pool: [],
-    gpa: "",
+    grades: {},                     // passed course -> letter grade
+    expected: {},                   // planned course -> expected letter grade
+    base: {gpa:"", credits:""},     // earlier credits not entered course by course
+    target: "",
+    wifSem: 0,
     view: "catalog"
   };
 }
@@ -811,7 +835,8 @@ function totals(){
 }
 
 /* ---------------- history ---------------- */
-function snapshot(){ return JSON.stringify({completed:state.completed, sems:state.sems, pool:state.pool, gpa:state.gpa}); }
+function snapshot(){ return JSON.stringify({completed:state.completed, sems:state.sems, pool:state.pool,
+  grades:state.grades, expected:state.expected, base:state.base, target:state.target, wifSem:state.wifSem}); }
 function commit(fn, label){
   const before=snapshot();
   fn();
@@ -1064,6 +1089,7 @@ function openCourse(code){
       <div class="dactions">
         <button class="btn ${done.has(code)?'':'primary'}" id="dtoggle">${done.has(code)?'Mark as not passed':'Mark as passed'}</button>
         <button class="btn" id="dplan">${inPlanSet().has(code)?'Remove from plan':'Add to plan'}</button>
+        ${done.has(code)&&c.credits>0?`<label class="sub" style="display:flex;align-items:center;gap:6px;margin:0">Grade ${gradeSelect((state.grades||{})[code]||"","id=\"dgrade\"")}</label>`:""}
       </div>
       <div class="dsec"><h4>About</h4><p>${esc(c.desc||"No description provided in the major sheet.")}</p></div>
       <div class="dsec"><h4>Requirement group</h4><p>${esc(groupById[c.group]?groupById[c.group].name:"—")} · ${esc(groupById[c.group]?groupById[c.group].area:"")}${groupById[c.group]&&groupById[c.group].choose!=="all"?` · choose ${groupById[c.group].choose}`:""}</p></div>
@@ -1078,6 +1104,7 @@ function openCourse(code){
   $("#dclose").onclick=closeDrawer;
   $("#dtoggle").onclick=()=>toggleDone(code);
   $("#dplan").onclick=()=>togglePlan(code);
+  if($("#dgrade")) $("#dgrade").onchange=e=>setGrade(code, e.target.value, "grades");
 
   const pre=$("#dpre");
   pre.innerHTML=`<h4>Prerequisites${c.minCredits?" & gates":""}</h4>`;
@@ -1206,8 +1233,9 @@ function renderDash(){
 
     <div class="panelc">
       <h3>GPA</h3>
-      <input class="gpain" id="gpa" placeholder="e.g. 3.42" value="${esc(state.gpa||"")}" inputmode="decimal">
-      <p class="sub">Optional. Stored with your progress; nothing else reads it.</p>
+      <div class="big" style="color:${gpaColor(gpaCalc().gpa)}">${fmtGpa(gpaCalc().gpa)}</div>
+      <p class="sub">${gpaCalc().cr?`Cumulative, from ${gpaCalc().cr} graded credits`:"Add your grades to calculate it"}</p>
+      <button class="btn" id="opengpa" style="margin-top:10px">Open GPA calculator</button>
       <div style="margin-top:12px">
         <div class="kv"><span>Credits passed</span><b>${rawCredits()}</b></div>
         <div class="kv"><span>Capstone gate (96 CH)</span><b style="color:${rawCredits()>=96?'var(--ok)':'var(--mut)'}">${Math.min(100,(rawCredits()/96*100)).toFixed(0)}%</b></div>
@@ -1239,8 +1267,121 @@ function renderDash(){
 
   const oc=$("#openers");
   openers.forEach(c=>oc.append(linkRow(c, `opens ${byCode[c].opens}`)));
-  $("#gpa").oninput=e=>{ state.gpa=e.target.value; save(); };
+  $("#opengpa").onclick=()=>setView("gpa");
 }
+/* ============================================================
+   GPA CALCULATOR — standard 4.0 scale with +/- grades
+   ============================================================ */
+const GRADES={"A":4,"A-":3.67,"B+":3.33,"B":3,"B-":2.67,"C+":2.33,"C":2,"C-":1.67,"D+":1.33,"D":1,"F":0};
+const fmtGpa = g => g==null ? "—" : (Math.floor(g*100+1e-9)/100).toFixed(2);
+const gpaColor = g => g==null ? "var(--mut)" : g>=3.5 ? "var(--ok)" : g>=2.5 ? "var(--avail)" : g>=2 ? "var(--co)" : "var(--lock)";
+function gradeSelect(val, attr){
+  return `<select class="gsel" ${attr}><option value="">—</option>${Object.keys(GRADES)
+    .map(g=>`<option${g===val?" selected":""}>${g}</option>`).join("")}</select>`;
+}
+function gpaCalc(){
+  let pts=0, cr=0;
+  const bg=parseFloat(state.base&&state.base.gpa), bc=parseFloat(state.base&&state.base.credits);
+  const baseOk = bg>=0 && bg<=4 && bc>0;
+  if(baseOk){ pts+=bg*bc; cr+=bc; }
+  const g=state.grades||{};
+  state.completed.forEach(c=>{
+    if(byCode[c] && byCode[c].credits>0 && GRADES[g[c]]!=null){ pts+=GRADES[g[c]]*byCode[c].credits; cr+=byCode[c].credits; }
+  });
+  return {pts, cr, gpa: cr? pts/cr : null, baseOk};
+}
+function whatIf(){
+  const idx=Math.min(state.wifSem||0, state.sems.length-1);
+  const codes=(state.sems[idx]||[]).filter(c=>byCode[c] && byCode[c].credits>0 && !comp().has(c));
+  let pts=0, cr=0;
+  codes.forEach(c=>{ const v=GRADES[(state.expected||{})[c]]; if(v!=null){ pts+=v*byCode[c].credits; cr+=byCode[c].credits; } });
+  return {idx, codes, pts, cr, gpa: cr? pts/cr : null};
+}
+function setGrade(code, val, key){
+  commit(()=>{ state[key]={...(state[key]||{})}; if(val) state[key][code]=val; else delete state[key][code]; });
+}
+function renderGpa(){
+  const host=$("#gpaview"); if(!host) return;
+  const cum=gpaCalc(), w=whatIf(), g=state.grades||{}, ex=state.expected||{};
+  const passed=state.completed.filter(c=>byCode[c] && byCode[c].credits>0);
+  const ungraded=passed.filter(c=>GRADES[g[c]]==null).length;
+  const proj = cum.cr+w.cr ? (cum.pts+w.pts)/(cum.cr+w.cr) : null;
+  const tgt=parseFloat(state.target);
+  let need="";
+  if(tgt>=0 && tgt<=4 && w.codes.length){
+    const semCr=sum(w.codes.map(c=>byCode[c].credits));
+    const req=(tgt*(cum.cr+semCr)-cum.pts)/semCr;
+    need = req>4 ? `<span style="color:var(--lock)">Not reachable this semester. You'd need ${req.toFixed(2)}, above 4.00.</span>`
+         : req<=0 ? `<span style="color:var(--ok)">You're already there. Any grades keep you at or above ${tgt.toFixed(2)}.</span>`
+         : `You need a semester GPA of about <b style="color:var(--acc2);font-family:var(--mono)">${req.toFixed(2)}</b> across ${semCr} CH in semester ${w.idx+1}.`;
+  }
+  const others=ORDER.filter(c=>byCode[c].credits>0 && !comp().has(c) && !w.codes.includes(c));
+
+  host.innerHTML=`
+    <div class="panelc">
+      <h3>Cumulative GPA</h3>
+      <div class="big" style="color:${gpaColor(cum.gpa)}">${fmtGpa(cum.gpa)}</div>
+      <p class="sub">${cum.cr? `${cum.cr} graded credits · ${cum.pts.toFixed(2)} grade points` : "Pick a grade for the courses you passed below."}</p>
+      ${ungraded? `<p class="sub" style="color:var(--co)">${ungraded} passed course${ungraded===1?"":"s"} still without a grade.</p>`:""}
+    </div>
+
+    <div class="panelc">
+      <h3>After semester ${w.idx+1}</h3>
+      <div class="big" style="color:${gpaColor(proj)}">${fmtGpa(w.cr?proj:null)}</div>
+      <p class="sub">${w.cr? `Semester GPA ${fmtGpa(w.gpa)} on ${w.cr} CH` : "Set expected grades in the what-if section."}</p>
+    </div>
+
+    <div class="panelc">
+      <h3>Target GPA</h3>
+      <input class="gpain" id="gtarget" placeholder="e.g. 3.00" value="${esc(state.target||"")}" inputmode="decimal">
+      <p class="sub" style="margin-top:8px">${need || "Enter a target to see the semester GPA you need."}</p>
+    </div>
+
+    <div class="panelc" style="grid-column:1/-1">
+      <h3>Passed courses</h3>
+      ${passed.length? `<div class="glist">${passed.map(c=>`<div class="grow">
+          <span class="cd" style="color:var(--ok)">${c}</span><span class="nm">${esc(byCode[c].name)}</span>
+          <span class="cr">${byCode[c].credits} CH</span>${gradeSelect(g[c]||"", `data-g="${c}"`)}</div>`).join("")}</div>`
+        : `<p class="sub">You haven't marked any course as passed yet. Mark them in the Courses tab, then grade them here.</p>`}
+      <details class="gbase" ${cum.baseOk?"open":""}>
+        <summary>Earlier credits not listed above (optional)</summary>
+        <p class="sub">Use this for transfer courses, or to start from the CGPA on your transcript instead of grading every course. Don't count the same course twice.</p>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <input class="gpain" id="bgpa" placeholder="CGPA e.g. 3.20" value="${esc(state.base.gpa||"")}" inputmode="decimal">
+          <input class="gpain" id="bcr" placeholder="Credits e.g. 45" value="${esc(state.base.credits||"")}" inputmode="numeric">
+        </div>
+      </details>
+    </div>
+
+    <div class="panelc" style="grid-column:1/-1">
+      <h3>What-if: expected grades</h3>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
+        <span class="sub" style="margin:0">Semester</span>
+        <select class="gsel" id="wsem">${state.sems.map((s,i)=>`<option value="${i}"${i===w.idx?" selected":""}>Semester ${i+1} · ${s.length} course${s.length===1?"":"s"}</option>`).join("")}</select>
+        ${others.length? `<select class="gsel" id="wadd"><option value="">＋ Add a course…</option>${others.map(c=>`<option value="${c}">${c} · ${esc(byCode[c].name)}</option>`).join("")}</select>`:""}
+      </div>
+      ${w.codes.length? `<div class="glist">${w.codes.map(c=>`<div class="grow">
+          <span class="cd" style="color:var(--avail)">${c}</span><span class="nm">${esc(byCode[c].name)}</span>
+          <span class="cr">${byCode[c].credits} CH</span>${gradeSelect(ex[c]||"", `data-e="${c}"`)}</div>`).join("")}</div>`
+        : `<p class="sub">This semester is empty. Add courses above, or build a plan in the Planner tab.</p>`}
+    </div>
+
+    <div class="panelc" style="grid-column:1/-1">
+      <h3>Grade scale</h3>
+      <div class="gscale">${Object.entries(GRADES).map(([k,v])=>`<span><b>${k}</b>${v.toFixed(2)}</span>`).join("")}</div>
+      <p class="sub" style="margin-top:10px">GPA = Σ(grade points × credits) ÷ Σ credits. Uses the standard 4.0 scale with +/− grades; 0-credit preparatory courses don't count. Double-check the official numbers with the registrar.</p>
+    </div>`;
+
+  host.querySelectorAll("[data-g]").forEach(s=>s.onchange=()=>setGrade(s.dataset.g, s.value, "grades"));
+  host.querySelectorAll("[data-e]").forEach(s=>s.onchange=()=>setGrade(s.dataset.e, s.value, "expected"));
+  $("#gtarget").onchange=e=>commit(()=>{ state.target=e.target.value.trim(); });
+  $("#bgpa").onchange=e=>commit(()=>{ state.base={...state.base, gpa:e.target.value.trim()}; });
+  $("#bcr").onchange=e=>commit(()=>{ state.base={...state.base, credits:e.target.value.trim()}; });
+  $("#wsem").onchange=e=>commit(()=>{ state.wifSem=+e.target.value; });
+  const add=$("#wadd");
+  if(add) add.onchange=e=>{ const c=e.target.value; if(c) moveTo(c, w.idx); };
+}
+
 /* ============================================================
    GRAPH — layered layout, pan/zoom, minimap, path tracing
    ============================================================ */
@@ -1531,11 +1672,12 @@ function setView(v){
   if(v==="graph"){ renderGraph(); if(!VT.fitted){ fitGraph(.62); VT.fitted=true; } }
   if(v==="planner") renderPlanner();
   if(v==="dash") renderDash();
+  if(v==="gpa") renderGpa();
   save();
 }
 function renderAll(){
   computeSuggestions();
-  renderFilters(); renderCatalog(); renderGraph(); renderPlanner(); renderDash();
+  renderFilters(); renderCatalog(); renderGraph(); renderPlanner(); renderDash(); renderGpa();
   const t=totals(), c=2*Math.PI*15.5;
   $("#miniarc").style.strokeDashoffset = c*(1-t.pct/100);
   $("#minipct").textContent=Math.round(t.pct)+"%";
@@ -1565,6 +1707,7 @@ function menuModal(){
       <div><span>Search</span><kbd>/</kbd></div>
       <div><span>Courses / Graph</span><kbd>C</kbd> <kbd>G</kbd></div>
       <div><span>Planner / Progress</span><kbd>P</kbd> <kbd>D</kbd></div>
+      <div><span>GPA calculator</span><kbd>A</kbd></div>
       <div><span>Undo / Redo</span><kbd>⌘Z</kbd> <kbd>⇧⌘Z</kbd></div>
       <div><span>Close panel</span><kbd>Esc</kbd></div>
       <div><span>Zoom graph</span><kbd>+</kbd> <kbd>−</kbd> <kbd>0</kbd></div>
@@ -1618,10 +1761,10 @@ function printSheet(){
     <h1>${esc(DATA.program.name)} — study plan</h1>
     <div>${esc(DATA.program.school)} · catalog ${esc(DATA.program.catalog)} · printed ${new Date().toLocaleDateString()}</div>
     <div class="sum"><span><b>${t.earned}</b> credits passed</span><span><b>${t.remaining}</b> remaining</span>
-      <span><b>${t.pct.toFixed(0)}%</b> toward graduation</span>${state.gpa?`<span><b>${esc(state.gpa)}</b> GPA</span>`:""}</div>
+      <span><b>${t.pct.toFixed(0)}%</b> toward graduation</span>${gpaCalc().gpa!=null?`<span><b>${fmtGpa(gpaCalc().gpa)}</b> CGPA</span>`:""}</div>
     <h2>Passed (${state.completed.filter(c=>byCode[c]&&byCode[c].credits>0).length})</h2>
-    <table><tr><th>Code</th><th>Course</th><th>CH</th></tr>
-      ${rows(state.completed.filter(c=>byCode[c]&&byCode[c].credits>0))}</table>
+    <table><tr><th>Code</th><th>Course</th><th>CH</th><th>Grade</th></tr>
+      ${state.completed.filter(c=>byCode[c]&&byCode[c].credits>0).map(c=>`<tr><td>${c}</td><td>${esc(byCode[c].name)}</td><td>${byCode[c].credits}</td><td>${(state.grades||{})[c]||""}</td></tr>`).join("")}</table>
     ${state.sems.map((s,i)=>s.length?`<h2>Semester ${i+1} — ${sum(s.map(c=>byCode[c].credits))} CH</h2>
       <table><tr><th>Code</th><th>Course</th><th>CH</th></tr>${rows(s)}</table>`:"").join("")}
     ${state.pool.length?`<h2>Unscheduled</h2><table><tr><th>Code</th><th>Course</th><th>CH</th></tr>${rows(state.pool)}</table>`:""}
@@ -1665,6 +1808,7 @@ document.addEventListener("keydown",e=>{
   if(k==="g") setView("graph");
   if(k==="p") setView("planner");
   if(k==="d") setView("dash");
+  if(k==="a") setView("gpa");
   if(k==="?") menuModal();
   if(e.key==="Enter" && state.sel) toggleDone(state.sel);
   if(state.view==="graph"){

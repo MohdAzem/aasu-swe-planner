@@ -19,6 +19,7 @@ Mark the courses you've passed, and the planner works out what you can take next
 - **Graph**: a zoomable prerequisite map. Click any course to highlight its full chain of prerequisites and the courses it unlocks.
 - **Planner**: drag and drop courses into semesters. It flags conflicts, such as a course scheduled before its prerequisite or a lab separated from its lecture, and can **build a suggested plan** for you based on a credit limit you set.
 - **Progress**: graduation percentage, credits left, progress per requirement group, the capstone 96-credit gate, and the "highest leverage" courses to take next.
+- **GPA calculator**: pick a grade for each passed course to get your CGPA, set expected grades for next semester to see where you'll land, and enter a target GPA to see the semester GPA you need.
 - **Search and filters** by code, name, status or level.
 - **Export / import** your progress as JSON, or **save your plan as a PDF**.
 - **Undo / redo** and keyboard shortcuts (press `?` in the app).
