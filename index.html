@@ -300,6 +300,7 @@ textarea{width:100%;height:190px;border-radius:12px;background:rgba(0,0,0,.35);b
 .gscale{display:flex;flex-wrap:wrap;gap:6px}
 .gscale span{font-family:var(--mono);font-size:11px;padding:4px 8px;border-radius:8px;border:1px solid var(--stroke);background:rgba(255,255,255,.035);color:var(--dim);display:flex;gap:6px}
 .gscale b{color:var(--txt)}
+.gscale i{font-style:normal;color:var(--dim);opacity:.8}
 
 /* touch screens: nothing may depend on hover */
 @media (hover:none){
@@ -1270,9 +1271,11 @@ function renderDash(){
   $("#opengpa").onclick=()=>setView("gpa");
 }
 /* ============================================================
-   GPA CALCULATOR — standard 4.0 scale with +/- grades
+   GPA CALCULATOR — official AASU grade scale
    ============================================================ */
-const GRADES={"A":4,"A-":3.67,"B+":3.33,"B":3,"B-":2.67,"C+":2.33,"C":2,"C-":1.67,"D+":1.33,"D":1,"F":0};
+const GRADES={"A":4,"A-":3.67,"B+":3.33,"B":3,"B-":2.67,"C+":2.33,"C":2,"C-":1.67,"D+":1.33,"D":1,"F":0,"FA":0};
+const RANGES={"A":"93–100%","A-":"90–92%","B+":"87–89%","B":"83–86%","B-":"80–82%","C+":"77–79%","C":"73–76%",
+  "C-":"70–72%","D+":"65–69%","D":"60–64%","F":"below 60%","FA":"failure of attendance"};
 const fmtGpa = g => g==null ? "—" : (Math.floor(g*100+1e-9)/100).toFixed(2);
 const gpaColor = g => g==null ? "var(--mut)" : g>=3.5 ? "var(--ok)" : g>=2.5 ? "var(--avail)" : g>=2 ? "var(--co)" : "var(--lock)";
 function gradeSelect(val, attr){
@@ -1368,8 +1371,8 @@ function renderGpa(){
 
     <div class="panelc" style="grid-column:1/-1">
       <h3>Grade scale</h3>
-      <div class="gscale">${Object.entries(GRADES).map(([k,v])=>`<span><b>${k}</b>${v.toFixed(2)}</span>`).join("")}</div>
-      <p class="sub" style="margin-top:10px">GPA = Σ(grade points × credits) ÷ Σ credits. Uses the standard 4.0 scale with +/− grades; 0-credit preparatory courses don't count. Double-check the official numbers with the registrar.</p>
+      <div class="gscale">${Object.entries(GRADES).map(([k,v])=>`<span><b>${k}</b>${v.toFixed(2)}<i>${RANGES[k]}</i></span>`).join("")}</div>
+      <p class="sub" style="margin-top:10px">Official AASU grade scale. GPA = Σ(grade points × credits) ÷ Σ credits. F and FA count as 0.00; 0-credit preparatory courses aren't included.</p>
     </div>`;
 
   host.querySelectorAll("[data-g]").forEach(s=>s.onchange=()=>setGrade(s.dataset.g, s.value, "grades"));
